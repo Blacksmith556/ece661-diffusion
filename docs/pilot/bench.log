@@ -1,0 +1,11 @@
+/home/kuo_yang/ece661-diffusion/scripts/bench_step.py:63: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+[bench] device=xla:0 xla=True params=14.54M
+[bench] mode=fp32          bs=128    225.6 ms/step (last 100), loss 0.3799 | Metric: CompileTime; Metric: ExecuteTime; Counter: aten::_local_scalar_dense
+[bench] mode=bf16          bs=128    241.5 ms/step (last 100), loss 0.3800 | Metric: CompileTime; Metric: ExecuteTime; Counter: aten::_local_scalar_dense
+/home/kuo_yang/ece661-diffusion/scripts/bench_step.py:63: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+[bench] mode=compile       bs=128    186.5 ms/step (last 100), loss 0.3792 | Counter: DynamoSyncInputExecuteTime; Metric: CompileTime; Metric: ExecuteTime; Counter: aten::_local_scalar_dense
+/home/kuo_yang/ece661-diffusion/scripts/bench_step.py:63: DeprecationWarning: Use torch_xla.sync instead
+  xm.mark_step()
+[bench] mode=compile_bf16  bs=128    188.2 ms/step (last 100), loss 0.3792 | Counter: DynamoSyncInputExecuteTime; Metric: CompileTime; Metric: ExecuteTime; Counter: aten::_local_scalar_dense

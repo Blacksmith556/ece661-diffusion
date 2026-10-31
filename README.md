@@ -43,7 +43,7 @@ Put the course key in `.env` (`ECE661_API_KEY=...`); `.env` is git-ignored and n
 | batch | 128, random horizontal flip |
 | EMA | 0.9999 |
 | seed | 0 (same for all six models) |
-| steps | TBD after pilot (placeholder 100k) |
+| steps | 100k recommended after pilot (docs/PILOT_REPORT.md); awaiting approval |
 | sampler | x0_hat clipped to [-1,1] for every model; DDIM eta = 0 |
 
 ## Commands
@@ -67,7 +67,7 @@ ece661 compute stop <id>
 ## Status
 
 - [x] Phase 1: modules, tests, tiny runs for eps/x0/v, samplers, sample grids
-- [ ] Phase 1: TPU pilot (eps + cosine, 2k steps) and budget report
+- [x] Phase 1: TPU pilot (eps + cosine, 2k steps, 0.22 s/step on v6e-1) and budget report: docs/PILOT_REPORT.md
 - [ ] Phase 2: six study models, FID/IS at 10/20/50/100 DDIM steps, grids
 - [ ] Phase 3: trajectory drift, per-timestep x0 error
 - [ ] Phase 4: CFG model, ResNet-20 classifier, guidance sweep
