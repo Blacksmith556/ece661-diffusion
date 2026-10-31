@@ -1,0 +1,18 @@
+# Tiny CPU/GPU smoke config: small U-Net, few hundred steps. Override target via tiny_{eps,x0,v}.yaml
+base: _base.yaml
+name: tiny_eps_cosine
+target: eps
+schedule: cosine
+batch_size: 64
+lr: 1.0e-3
+warmup: 50
+steps: 400
+ema_decay: 0.99
+log_every: 50
+save_every: 400
+model:
+  base_ch: 32
+  ch_mult: [1, 2, 2]
+  num_res_blocks: 1
+  attn_resolutions: [16]
+  dropout: 0.0

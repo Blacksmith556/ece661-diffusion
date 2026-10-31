@@ -1,0 +1,3 @@
+base: tiny.yaml
+name: tiny_eps_cosine
+target: eps
