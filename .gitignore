@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+checkpoints/
+samples/
+runs/
+data/
+wandb/
+*.pt
+*.pth
+*.npz
+.pytest_cache/
