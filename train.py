@@ -144,7 +144,7 @@ def main():
     ckpt_dir = os.path.join(out_root, "checkpoints", name)
     run_dir = os.path.join(out_root, "runs", name)
     os.makedirs(ckpt_dir, exist_ok=True); os.makedirs(run_dir, exist_ok=True)
-    shutil.copy(args.config, os.path.join(ckpt_dir, "config.yaml"))
+    shutil.copyfile(args.config, os.path.join(ckpt_dir, "config.yaml"))
     with open(os.path.join(ckpt_dir, "config_resolved.json"), "w") as f:
         json.dump(cfg, f, indent=2)
 
@@ -209,7 +209,7 @@ def main():
             t_log = now
         if (step + 1) % save_every == 0 or step + 1 == steps:
             save_ckpt(os.path.join(ckpt_dir, f"ckpt_{step+1:07d}.pt"), model, ema, opt, step + 1, cfg)
-            shutil.copy(os.path.join(ckpt_dir, f"ckpt_{step+1:07d}.pt"), latest)
+            shutil.copyfile(os.path.join(ckpt_dir, f"ckpt_{step+1:07d}.pt"), latest)
             print(f"[train] saved checkpoint at step {step+1}", flush=True)
     log_f.close()
     print(f"[train] done. total time {(time.time()-t0)/60:.1f} min")
