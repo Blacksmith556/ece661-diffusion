@@ -7,7 +7,9 @@ cd "$(dirname "$0")/.."
 echo "== host info =="; uname -a; python3 --version; nproc; free -g | head -2; df -h / | tail -1
 ls /mnt/group >/dev/null 2>&1 && echo "/mnt/group mounted" || echo "WARNING: /mnt/group not mounted"
 TORCH_VER="${TORCH_VER:-2.8.0}"
-if [ ! -d "$HOME/venv" ]; then
+if [ ! -x "$HOME/venv/bin/pip" ]; then
+  rm -rf "$HOME/venv"
+  python3 -c "import ensurepip" 2>/dev/null || sudo -n apt-get install -y -qq python3.10-venv python3-pip >/dev/null
   python3 -m venv "$HOME/venv"
 fi
 source "$HOME/venv/bin/activate"
