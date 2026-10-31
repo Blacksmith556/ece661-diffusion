@@ -13,12 +13,13 @@ from diffusion.schedules import make_schedule
 from train import build_model, get_device
 
 
-def load_ema_model(ckpt_path: str, device="cpu"):
-    """Returns (model in eval mode with EMA weights, config, schedule)."""
+def load_ema_model(ckpt_path: str, device="cpu", raw=False):
+    """Returns (model in eval mode with EMA weights, config, schedule). raw=True loads the live
+    (non-EMA) weights: debugging only, e.g. to inspect a run long before the 0.9999 EMA has warmed up."""
     ck = torch.load(ckpt_path, map_location="cpu")
     cfg = ck["config"]
     model = build_model(cfg)
-    model.load_state_dict(ck["ema"])
+    model.load_state_dict(ck["model"] if raw else ck["ema"])
     model.to(device).eval()
     sched = make_schedule(cfg["schedule"], cfg.get("T", 1000)).to(device)
     return model, cfg, sched
@@ -55,12 +56,13 @@ def main():
     ap.add_argument("--classes", default=None, help="comma list of labels (cycled) for conditional ckpts")
     ap.add_argument("--out_dir", default=None)
     ap.add_argument("--device", default="auto")
+    ap.add_argument("--raw", action="store_true", help="DEBUG: sample with live (non-EMA) weights")
     args = ap.parse_args()
     from torchvision.utils import save_image
 
     device, _ = get_device(args.device)
-    model, cfg, sched = load_ema_model(args.ckpt, device)
-    name = cfg["name"]
+    model, cfg, sched = load_ema_model(args.ckpt, device, raw=args.raw)
+    name = cfg["name"] + ("_RAW" if args.raw else "")
     out_dir = args.out_dir or os.path.join("samples", name)
     os.makedirs(out_dir, exist_ok=True)
     gen = torch.Generator().manual_seed(args.seed)
