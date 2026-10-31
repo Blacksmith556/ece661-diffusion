@@ -19,10 +19,9 @@ class EMA:
     def update(self, model: torch.nn.Module):
         d = self.decay
         params = dict(model.named_parameters())
-        shadow = self.shadow_parameters()
-        live = [params[n].detach() for n in self._param_names]
-        torch._foreach_mul_(shadow, d)
-        torch._foreach_add_(shadow, live, alpha=1.0 - d)
+        # plain per-tensor ops (no _foreach_*) so the update lowers cleanly on XLA
+        for n in self._param_names:
+            self.shadow[n].mul_(d).add_(params[n].detach(), alpha=1.0 - d)
         # buffers (if any) are copied, not averaged
         for n, b in model.named_buffers():
             self.shadow[n].copy_(b)

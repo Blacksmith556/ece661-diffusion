@@ -104,7 +104,7 @@ def train_step(model, opt, ema, sched, target, x0, t, noise, y=None, grad_clip=1
     loss = diffusion_loss(model, sched, target, x0, t, noise, y)
     loss.backward()
     if grad_clip:
-        torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip, foreach=False)
     if xla:
         import torch_xla.core.xla_model as xm
         xm.optimizer_step(opt)

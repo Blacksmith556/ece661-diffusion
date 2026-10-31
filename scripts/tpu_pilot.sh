@@ -6,7 +6,9 @@ cd "$(dirname "$0")/.."
 source "$HOME/venv/bin/activate"
 STEPS="${1:-2000}"
 OUT=/mnt/group/kuo/ece661-diffusion
-mkdir -p "$OUT"
+if ! mkdir -p "$OUT" 2>/dev/null || ! touch "$OUT/.w" 2>/dev/null; then
+  echo "WARNING: /mnt/group not writable, using ~/out (copy to the bucket afterwards)"; OUT="$HOME/out"; mkdir -p "$OUT"
+fi
 touch /tmp/ece661-busy
 export PJRT_DEVICE=TPU
 python -m pytest tests -q -x 2>&1 | tail -2
