@@ -1,0 +1,79 @@
+# ECE 661 Project: Prediction Target x Noise Schedule under Shrinking DDIM Budgets
+
+Small DDPM/DDIM on CIFAR-10 from scratch (Topic 7, Lightweight Diffusion Models). Six models,
+{eps, x0, v} x {linear, cosine}, identical in everything else, evaluated at DDIM 10/20/50/100 steps.
+
+## Layout
+
+```
+diffusion/schedules.py   linear / cosine betas, alpha_bar, q_sample
+diffusion/targets.py     eps / x0 / v targets and the single conversion to (x0_hat, eps_hat)
+diffusion/unet.py        U-Net (sinusoidal t-embedding -> MLP -> every ResBlock; attention at 16x16; optional class embedding)
+diffusion/ema.py         EMA of weights (decay 0.9999); all sampling uses EMA weights
+diffusion/samplers.py    DDPM ancestral (1000 steps), DDIM (any step count, eta=0), constant-scale CFG wrapper
+train.py                 config-driven training, loss log, EMA checkpoints, resume
+sample.py                grids for any sampler / step budget
+eval/                    fid_is.py, drift.py, x0_error.py, classifier.py   (Phase 2-4)
+configs/                 one yaml per run (eps_linear ... v_cosine, cfg, tiny_*)
+scripts/                 TPU setup / pilot / sync, plotting
+tests/                   unit tests (pytest)
+```
+
+## Setup
+
+```
+python -m venv .venv && .venv/Scripts/activate        # Windows; use .venv/bin/activate on Linux
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130   # or the TPU stack, see scripts/tpu_setup.sh
+pip install pytest pyyaml lpips torch-fidelity scipy matplotlib tqdm
+pytest -q                                             # 45 tests
+```
+
+Put the course key in `.env` (`ECE661_API_KEY=...`); `.env` is git-ignored and never read by the training code.
+
+## Hyperparameters (configs/_base.yaml)
+
+| item | value |
+|---|---|
+| U-Net | base_ch 96, ch_mult (1,2,2), 2 res blocks / level, attention at 16x16, dropout 0.1, 14.5M params |
+| time embedding | sinusoidal(96) -> Linear -> SiLU -> Linear (384), added in every ResBlock |
+| T | 1000 |
+| schedules | linear beta 1e-4 -> 0.02; cosine (s = 0.008, beta clipped at 0.999) |
+| loss | plain MSE on the chosen target (eps / x0 / v), no reweighting |
+| optimizer | Adam, lr 2e-4, linear warmup 5000 steps, grad clip 1.0 |
+| batch | 128, random horizontal flip |
+| EMA | 0.9999 |
+| seed | 0 (same for all six models) |
+| steps | TBD after pilot (placeholder 100k) |
+| sampler | x0_hat clipped to [-1,1] for every model; DDIM eta = 0 |
+
+## Commands
+
+```
+# tiny smoke run (CPU/GPU, ~1 min on an RTX 4060)
+python train.py --config configs/tiny_eps.yaml
+python sample.py --ckpt checkpoints/tiny_eps_cosine/latest.pt --all
+
+# study models (TPU)
+python train.py --config configs/eps_cosine.yaml --device xla --out_root /mnt/group/kuo/ece661-diffusion
+python sample.py --ckpt /mnt/group/kuo/ece661-diffusion/checkpoints/eps_cosine/latest.pt --all
+
+# TPU (from the laptop; see https://ece661-26fa-tpu.github.io)
+ece661 compute start --shape v6e-1 --hours 2
+bash scripts/sync_to_tpu.sh ece661-<id>
+ssh ece661-<id> 'cd ece661-diffusion && bash scripts/tpu_setup.sh && bash scripts/tpu_pilot.sh 2000'
+ece661 compute stop <id>
+```
+
+## Status
+
+- [x] Phase 1: modules, tests, tiny runs for eps/x0/v, samplers, sample grids
+- [ ] Phase 1: TPU pilot (eps + cosine, 2k steps) and budget report
+- [ ] Phase 2: six study models, FID/IS at 10/20/50/100 DDIM steps, grids
+- [ ] Phase 3: trajectory drift, per-timestep x0 error
+- [ ] Phase 4: CFG model, ResNet-20 classifier, guidance sweep
+
+## References
+
+Math and architecture follow Ho et al. 2020 (DDPM), Song et al. 2021 (DDIM), Nichol & Dhariwal 2021
+(cosine schedule), Salimans & Ho 2022 (v-prediction), Ho & Salimans 2022 (classifier-free guidance).
+No code was copied from reference implementations; see AI_USE.md for the AI-assistance log.
