@@ -14,6 +14,7 @@ if [ ! -x "$HOME/venv/bin/pip" ]; then
   python3 -m venv "$HOME/venv"
 fi
 source "$HOME/venv/bin/activate"
+source scripts/tpu_env.sh
 pip install -q --upgrade pip
 pip install -q "torch==${TORCH_VER}" "torchvision==${TV_VER}" "torch_xla[tpu]==${TORCH_VER}" \
   -f https://storage.googleapis.com/libtpu-releases/index.html \
