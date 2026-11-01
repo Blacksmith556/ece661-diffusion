@@ -27,5 +27,10 @@ d = xm.xla_device()
 x = torch.randn(1024, 1024, device=d); y = (x @ x).sum(); xm.mark_step()
 print("torch", torch.__version__, "torch_xla", torch_xla.__version__, "device", d, "ok", float(y) == float(y))
 PY
+# CIFAR-10: the VM's download from the Toronto server is slow (~120 kB/s), so keep a copy of the tarball on the bucket
+CACHE=/mnt/group/kuo/data/cifar-10-python.tar.gz
+mkdir -p data
+if [ ! -d data/cifar-10-batches-py ] && [ -f "$CACHE" ]; then cp "$CACHE" data/ && echo "cifar tarball from bucket"; fi
 python -c "import torchvision; torchvision.datasets.CIFAR10('data', train=True, download=True); torchvision.datasets.CIFAR10('data', train=False, download=True); print('cifar ok')"
+if [ ! -f "$CACHE" ] && [ -f data/cifar-10-python.tar.gz ]; then mkdir -p "$(dirname "$CACHE")" && cp data/cifar-10-python.tar.gz "$CACHE" && echo "cifar tarball cached to bucket"; fi
 echo "== setup done =="

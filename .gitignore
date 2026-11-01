@@ -11,3 +11,4 @@ wandb/
 *.pth
 *.npz
 .pytest_cache/
+.cache/
