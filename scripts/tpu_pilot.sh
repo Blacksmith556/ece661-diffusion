@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 source "$HOME/venv/bin/activate"
 source scripts/tpu_env.sh
 STEPS="${1:-2000}"
-OUT=/mnt/group/kuo/ece661-diffusion
+OUT=${OUT:-/mnt/group/kuo/ece661-diffusion}
 if ! mkdir -p "$OUT" 2>/dev/null || ! touch "$OUT/.w" 2>/dev/null; then
   echo "WARNING: /mnt/group not writable, using ~/out (copy to the bucket afterwards)"; OUT="$HOME/out"; mkdir -p "$OUT"
 fi

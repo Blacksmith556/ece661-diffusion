@@ -58,3 +58,66 @@ def test_train_step_decreases_loss_on_fixed_batch():
     live = dict(net.named_parameters())
     moved = any(not torch.equal(ema.shadow[n], live[n]) for n in live)
     assert moved
+
+
+# ----------------------------------------------------------------------------- resume
+import os
+import shutil
+import sys
+import csv as _csv
+
+import yaml
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _write_tiny_cfg(tmp_path):
+    cfg = dict(name="rt", target="eps", schedule="linear", T=1000, seed=0, image_size=32, batch_size=4,
+               lr=1e-3, warmup=1, steps=5, ema_decay=0.9, grad_clip=1.0, log_every=1, save_every=100,
+               keep_every=100, data_root=os.path.join(REPO, "data"),
+               model=dict(base_ch=8, ch_mult=[1, 2], num_res_blocks=1, attn_resolutions=[], dropout=0.0))
+    p = tmp_path / "rt.yaml"
+    p.write_text(yaml.safe_dump(cfg))
+    return str(p)
+
+
+def _run_main(monkeypatch, argv):
+    import train
+    monkeypatch.setattr(sys, "argv", ["train.py"] + argv)
+    train.main()
+
+
+def _csv_steps(path):
+    with open(path, newline="") as f:
+        rows = list(_csv.DictReader(f))
+    return [int(r["step"]) for r in rows]
+
+
+def test_resume_continues_from_latest_and_dedups_log(tmp_path, monkeypatch, capsys):
+    cfg = _write_tiny_cfg(tmp_path)
+    out = str(tmp_path / "out")
+    common = ["--config", cfg, "--device", "cpu", "--out_root", out, "--save_every", "1", "--keep_every", "2"]
+    _run_main(monkeypatch, common + ["--steps", "5"])
+    ck = os.path.join(out, "checkpoints", "rt")
+    # latest.pt every save_every (=1) step; numbered copies only at keep_every multiples and the final step
+    assert sorted(f for f in os.listdir(ck) if f.startswith("ckpt_")) == ["ckpt_0000002.pt", "ckpt_0000004.pt", "ckpt_0000005.pt"]
+    assert torch.load(os.path.join(ck, "latest.pt"), map_location="cpu")["step"] == 5
+    assert _csv_steps(os.path.join(out, "runs", "rt", "loss.csv")) == [1, 2, 3, 4, 5]
+
+    # simulate a session killed after the step-5 log row but with the last good checkpoint at step 4
+    shutil.copyfile(os.path.join(ck, "ckpt_0000004.pt"), os.path.join(ck, "latest.pt"))
+    capsys.readouterr()
+    _run_main(monkeypatch, common + ["--steps", "6", "--resume"])
+    assert "resumed from step 4" in capsys.readouterr().out
+    assert torch.load(os.path.join(ck, "latest.pt"), map_location="cpu")["step"] == 6
+    assert os.path.exists(os.path.join(ck, "ckpt_0000006.pt"))
+    # stale row for step 5 was dropped and rewritten once; steps strictly increasing, no duplicates
+    assert _csv_steps(os.path.join(out, "runs", "rt", "loss.csv")) == [1, 2, 3, 4, 5, 6]
+
+
+def test_resume_without_checkpoint_starts_fresh(tmp_path, monkeypatch, capsys):
+    cfg = _write_tiny_cfg(tmp_path)
+    out = str(tmp_path / "out")
+    _run_main(monkeypatch, ["--config", cfg, "--device", "cpu", "--out_root", out, "--steps", "2", "--resume"])
+    assert "resumed" not in capsys.readouterr().out
+    assert torch.load(os.path.join(out, "checkpoints", "rt", "latest.pt"), map_location="cpu")["step"] == 2

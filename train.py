@@ -127,6 +127,19 @@ def save_ckpt(path, model, ema, opt, step, cfg):
     os.replace(tmp, path)
 
 
+def truncate_log(path, keep_upto_step):
+    """Keep the header and the rows with step <= keep_upto_step (rewritten atomically)."""
+    with open(path, newline="") as f:
+        rows = list(csv.reader(f))
+    if not rows:
+        return
+    head, body = rows[0], [r for r in rows[1:] if r and int(r[0]) <= keep_upto_step]
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(head); w.writerows(body)
+    os.replace(tmp, path)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
@@ -134,11 +147,14 @@ def main():
     ap.add_argument("--device", default="auto", help="auto|cpu|cuda|xla")
     ap.add_argument("--resume", action="store_true", help="resume from checkpoints/<name>/latest.pt")
     ap.add_argument("--out_root", default=None, help="override output root (default from config or '.')")
+    ap.add_argument("--save_every", type=int, default=None, help="override: refresh latest.pt every k steps")
+    ap.add_argument("--keep_every", type=int, default=None, help="override: keep a numbered checkpoint every k steps")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
-    if args.steps is not None:
-        cfg["steps"] = args.steps
+    for k in ("steps", "save_every", "keep_every"):
+        if getattr(args, k) is not None:
+            cfg[k] = getattr(args, k)
     out_root = args.out_root or cfg.get("out_root", ".")
     name = cfg["name"]
     ckpt_dir = os.path.join(out_root, "checkpoints", name)
@@ -174,11 +190,14 @@ def main():
     null_class = model.null_class
 
     log_path = os.path.join(run_dir, "loss.csv")
+    if start_step > 0 and os.path.exists(log_path):
+        truncate_log(log_path, start_step)   # drop rows a dead session logged after its last checkpoint
     log_f = open(log_path, "a", newline="")
     log_w = csv.writer(log_f)
     if start_step == 0:
         log_w.writerow(["step", "loss", "lr", "time"])
     log_every, save_every, steps = cfg["log_every"], cfg["save_every"], cfg["steps"]
+    keep_every = cfg.get("keep_every", save_every)
     acc = torch.zeros((), device=device)
     t0 = time.time(); t_log = t0
     model.train()
@@ -205,11 +224,12 @@ def main():
             print(f"step {step+1:>7d}  loss {mean_loss:.5f}  lr {opt.param_groups[0]['lr']:.2e}  "
                   f"{(now - t_log)/log_every*1000:.1f} ms/step  elapsed {(now - t0)/60:.1f} min", flush=True)
             log_w.writerow([step + 1, f"{mean_loss:.6f}", f"{opt.param_groups[0]['lr']:.3e}", f"{now - t0:.1f}"])
-            log_f.flush()
+            log_f.flush(); os.fsync(log_f.fileno())   # gcsfuse uploads on fsync, so a dead session keeps its rows
             t_log = now
         if (step + 1) % save_every == 0 or step + 1 == steps:
-            save_ckpt(os.path.join(ckpt_dir, f"ckpt_{step+1:07d}.pt"), model, ema, opt, step + 1, cfg)
-            shutil.copyfile(os.path.join(ckpt_dir, f"ckpt_{step+1:07d}.pt"), latest)
+            save_ckpt(latest, model, ema, opt, step + 1, cfg)
+            if (step + 1) % keep_every == 0 or step + 1 == steps:
+                shutil.copyfile(latest, os.path.join(ckpt_dir, f"ckpt_{step+1:07d}.pt"))
             print(f"[train] saved checkpoint at step {step+1}", flush=True)
     log_f.close()
     print(f"[train] done. total time {(time.time()-t0)/60:.1f} min")

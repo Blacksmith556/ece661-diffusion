@@ -43,7 +43,9 @@ Put the course key in `.env` (`ECE661_API_KEY=...`); `.env` is git-ignored and n
 | batch | 128, random horizontal flip |
 | EMA | 0.9999 |
 | seed | 0 (same for all six models) |
-| steps | 100k recommended after pilot (docs/PILOT_REPORT.md); awaiting approval |
+| steps | 100k for all 7 models (approved 2026-11-01 after the pilot, docs/PILOT_REPORT.md) |
+| checkpoints | latest.pt every 5k steps (resume point); numbered copies every 20k + final |
+| execution | fp32 eager PyTorch/XLA on one v6e-1 (same mode for all 7 models; torch.compile not used) |
 | sampler | x0_hat clipped to [-1,1] for every model; DDIM eta = 0 |
 
 ## Commands
@@ -53,15 +55,19 @@ Put the course key in `.env` (`ECE661_API_KEY=...`); `.env` is git-ignored and n
 python train.py --config configs/tiny_eps.yaml
 python sample.py --ckpt checkpoints/tiny_eps_cosine/latest.pt --all
 
-# study models (TPU)
-python train.py --config configs/eps_cosine.yaml --device xla --out_root /mnt/group/kuo/ece661-diffusion
-python sample.py --ckpt /mnt/group/kuo/ece661-diffusion/checkpoints/eps_cosine/latest.pt --all
+# study models: one command per model from the laptop (flex-start TPU session, auto-resume if it dies)
+RESUME_TEST=1 bash scripts/tpu_run_model.sh configs/eps_cosine.yaml 100000   # first model also runs the resume check
+bash scripts/tpu_run_model.sh configs/x0_cosine.yaml 100000                  # etc. for the other configs
+#   -> checkpoints in /mnt/group/kuo/ece661-diffusion/checkpoints/<name>/, logs in docs/tpu_logs/, spend in docs/spend.log
 
-# TPU (from the laptop; see https://ece661-26fa-tpu.github.io)
-ece661 compute start --shape v6e-1 --hours 2
+# what the orchestrator does by hand, if needed
+ece661 compute start --shape v6e-1 --hours 9 --zone europe-west4-a
 bash scripts/sync_to_tpu.sh ece661-<id>
-ssh ece661-<id> 'cd ece661-diffusion && bash scripts/tpu_setup.sh && bash scripts/tpu_pilot.sh 2000'
+ssh ece661-<id> 'cd ece661-diffusion && bash scripts/tpu_setup.sh && nohup bash scripts/tpu_train.sh configs/eps_cosine.yaml 100000 >/dev/null 2>&1 </dev/null &'
 ece661 compute stop <id>
+
+# deliverables are made locally (RTX 4060) from the EMA weights in the downloaded checkpoint
+python sample.py --ckpt checkpoints/eps_cosine/latest.pt --all        # DDPM-1000 + DDIM 10/20/50/100 grids, same noise
 ```
 
 ## Status
