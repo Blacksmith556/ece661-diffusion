@@ -1,0 +1,7 @@
+step     300  loss 0.78147  lr 1.20e-05  234.8 ms/step  elapsed 3.5 min
+[train] saved checkpoint at step 300
+[train] done. total time 3.5 min
+step     500  loss 0.39772  lr 2.00e-05  700.9 ms/step  elapsed 3.1 min
+[train] saved checkpoint at step 500
+[train] done. total time 3.2 min
+RESUME TEST OK: steps 100 .. 500 unique rows 5 latest step 500

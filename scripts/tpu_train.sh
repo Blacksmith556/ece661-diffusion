@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 source "$HOME/venv/bin/activate"
 source scripts/tpu_env.sh
 CFG="$1"; STEPS="${2:-}"
+if pgrep -f "train.py --config $CFG" >/dev/null; then echo "another train.py for $CFG is running; refusing to start twice"; exit 1; fi
 NAME=$(python -c "import sys,yaml;print(yaml.safe_load(open(sys.argv[1]))['name'])" "$CFG")
 OUT=${OUT:-/mnt/group/kuo/ece661-diffusion}
 RUN="$OUT/runs/$NAME"; mkdir -p "$RUN" "$HOME/logs"

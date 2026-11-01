@@ -4,6 +4,7 @@
 # session dies or hits its deadline, starts a new session and relaunches (train.py resumes from latest.pt).
 #   bash scripts/tpu_run_model.sh configs/eps_cosine.yaml 100000 [hours=9]
 # Env: RESUME_TEST=1 runs scripts/tpu_resume_test.sh on the first session before the long run.
+#      ATTACH_SID=<id> monitors an existing session (relaunches only if no train.py is running there).
 #      ZONES="..." overrides the zone order.  Never uses --on-demand (rule: ask Kuo first).
 # Exit: 0 DONE | 2 training failed | 3 no flex capacity for > 2 h | 4 setup/sync failed repeatedly.
 # Logs: docs/tpu_logs/<name>_orchestrator.log ; spend lines appended to docs/spend.log.
@@ -56,6 +57,9 @@ start_session(){            # sets SID/HOST; returns 1 when no zone has flex cap
 }
 
 launch(){                   # sync + setup + detached training; 1 = infra failure, 2 = resume test failed
+  if $SSH "$HOST" "pgrep -f 'train.py --config $CFG' >/dev/null" 2>/dev/null; then
+    log "train.py for $CFG is already running on $HOST; attaching without relaunch"; return 0
+  fi
   bash scripts/sync_to_tpu.sh "$HOST" >> "$OLOG" 2>&1 || return 1
   $SSH "$HOST" 'cd ~/ece661-diffusion && bash scripts/tpu_setup.sh' >> "$OLOG" 2>&1 || return 1
   if [ "${RESUME_TEST:-0}" = "1" ]; then
@@ -65,14 +69,18 @@ launch(){                   # sync + setup + detached training; 1 = infra failur
     grep -q "RESUME TEST OK" docs/tpu_logs/${NAME}_resume_test.log || { log "resume test FAILED"; return 2; }
     RESUME_TEST=0
   fi
-  $SSH "$HOST" "cd ~/ece661-diffusion && nohup bash scripts/tpu_train.sh $CFG $STEPS > /dev/null 2>&1 < /dev/null & sleep 2; echo launched" >> "$OLOG" 2>&1 || return 1
+  # setsid -f fully detaches the trainer from the ssh session (a plain nohup ... & kept ssh from returning)
+  timeout 120 $SSH -n "$HOST" "cd ~/ece661-diffusion && setsid -f bash scripts/tpu_train.sh $CFG $STEPS > /dev/null 2>&1 < /dev/null; sleep 3; pgrep -f 'train.py --config $CFG' >/dev/null && echo launched" >> "$OLOG" 2>&1 || return 1
   log "training launched on $HOST (resumes if latest.pt exists)"
 }
 
-status_remote(){ $SSH "$HOST" "cat $OUT/runs/$NAME/status 2>/dev/null | tr -d '\n'; echo -n ' | '; tail -n 1 ~/logs/$NAME.log 2>/dev/null"; }
+status_remote(){ timeout 90 $SSH -n "$HOST" "cat $OUT/runs/$NAME/status 2>/dev/null | tr -d '\n'; echo -n ' | '; tail -n 1 ~/logs/$NAME.log 2>/dev/null"; }
 
+if [ -n "${ATTACH_SID:-}" ]; then   # monitor an already running session instead of reserving a new one
+  SID="$ATTACH_SID"; HOST="ece661-${SID:0:8}"; log "attaching to existing session $SID ($HOST)"
+fi
 while true; do
-  until start_session; do
+  [ -n "$SID" ] || until start_session; do
     [ -z "$UNAVAIL_SINCE" ] && UNAVAIL_SINCE=$(date +%s)
     waited=$(( $(date +%s) - UNAVAIL_SINCE ))
     if [ "$waited" -gt 7200 ]; then log "no flex capacity for $((waited/60)) min: STOP, ask Kuo before --on-demand"; exit 3; fi
