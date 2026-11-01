@@ -66,9 +66,21 @@ bash scripts/sync_to_tpu.sh ece661-<id>
 ssh ece661-<id> 'cd ece661-diffusion && bash scripts/tpu_setup.sh && nohup bash scripts/tpu_train.sh configs/eps_cosine.yaml 100000 >/dev/null 2>&1 </dev/null &'
 ece661 compute stop <id>
 
-# deliverables are made locally (RTX 4060) from the EMA weights in the downloaded checkpoint
-python sample.py --ckpt checkpoints/eps_cosine/latest.pt --all        # DDPM-1000 + DDIM 10/20/50/100 grids, same noise
+# deliverables are made locally (RTX 4060) from the EMA weights; fetches the checkpoint from the bucket first
+bash scripts/make_deliverables.sh eps_cosine        # -> docs/figs/eps_cosine/{loss.png, ddpm1000_*.png, ddim{10,20,50,100}_*.png}
+python scripts/bucket.py ls kuo/ece661-diffusion/   # bucket access from the laptop (token from `ece661 bucket --token`)
+
+# study metrics (local GPU)
+python eval/fid_is.py  --ckpt checkpoints/eps_cosine/latest.pt --steps 10,20,50,100 --n 10000 --out docs/results/fid_eps_cosine.json
+python eval/drift.py   --ckpt checkpoints/eps_cosine/latest.pt --n 512 --out docs/results/drift_eps_cosine.json
+python eval/x0_error.py --ckpt checkpoints/eps_cosine/latest.pt --n 2000 --out docs/results/x0err_eps_cosine.json
 ```
+
+Run notes: `eps_cosine` (first model) resumed from the 2k-step pilot checkpoint of the identical config instead of
+step 0 (train.py always passes `--resume`; the pilot's latest.pt was already in the bucket). Optimizer, EMA and
+LR schedule were restored, so it is equivalent to a flex-start preemption at step 2k; the other models start at 0.
+Drift reference is DDIM with 1000 steps (eta = 0, same noise), the finest discretization of the same sampling ODE.
+
 
 ## Status
 
