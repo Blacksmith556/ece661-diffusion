@@ -57,7 +57,7 @@ start_session(){            # sets SID/HOST; returns 1 when no zone has flex cap
 }
 
 launch(){                   # sync + setup + detached training; 1 = infra failure, 2 = resume test failed
-  if $SSH "$HOST" "pgrep -f 'train.py --config $CFG' >/dev/null" 2>/dev/null; then
+  if $SSH "$HOST" "pgrep -f '[t]rain.py --config $CFG' >/dev/null" 2>/dev/null; then
     log "train.py for $CFG is already running on $HOST; attaching without relaunch"; return 0
   fi
   bash scripts/sync_to_tpu.sh "$HOST" >> "$OLOG" 2>&1 || return 1
@@ -70,7 +70,7 @@ launch(){                   # sync + setup + detached training; 1 = infra failur
     RESUME_TEST=0
   fi
   # setsid -f fully detaches the trainer from the ssh session (a plain nohup ... & kept ssh from returning)
-  timeout 120 $SSH -n "$HOST" "cd ~/ece661-diffusion && setsid -f bash scripts/tpu_train.sh $CFG $STEPS > /dev/null 2>&1 < /dev/null; sleep 3; pgrep -f 'train.py --config $CFG' >/dev/null && echo launched" >> "$OLOG" 2>&1 || return 1
+  timeout 120 $SSH -n "$HOST" "cd ~/ece661-diffusion && setsid -f bash scripts/tpu_train.sh $CFG $STEPS > /dev/null 2>&1 < /dev/null; sleep 3; pgrep -f '[t]rain.py --config $CFG' >/dev/null && echo launched" >> "$OLOG" 2>&1 || return 1
   log "training launched on $HOST (resumes if latest.pt exists)"
 }
 
