@@ -67,7 +67,7 @@ ssh ece661-<id> 'cd ece661-diffusion && bash scripts/tpu_setup.sh && nohup bash 
 ece661 compute stop <id>
 
 # deliverables are made locally (RTX 4060) from the EMA weights; fetches the checkpoint from the bucket first
-bash scripts/make_deliverables.sh eps_cosine        # -> docs/figs/eps_cosine/{loss.png, ddpm1000_*.png, ddim{10,20,50,100}_*.png}
+bash scripts/make_deliverables.sh eps_cosine        # -> docs/figs/eps_cosine/{loss.png, latest_ddpm1000.png, latest_ddim{10,20,50,100}.png}
 python scripts/bucket.py ls kuo/ece661-diffusion/   # bucket access from the laptop (token from `ece661 bucket --token`)
 
 # study metrics (local GPU)
@@ -80,6 +80,8 @@ Run notes: `eps_cosine` (first model) resumed from the 2k-step pilot checkpoint 
 step 0 (train.py always passes `--resume`; the pilot's latest.pt was already in the bucket). Optimizer, EMA and
 LR schedule were restored, so it is equivalent to a flex-start preemption at step 2k; the other models start at 0.
 Drift reference is DDIM with 1000 steps (eta = 0, same noise), the finest discretization of the same sampling ODE.
+
+`eps_cosine` finished 2026-11-01 22:53 UTC: 100k steps, final loss 0.0552 (mean of last 50 log points 0.0544), 6.5 h of training on one flex v6e-1 (session total 7.2 h, $9.74). Deliverables in `docs/figs/eps_cosine/`.
 
 
 ## Status
