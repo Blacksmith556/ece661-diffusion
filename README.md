@@ -83,6 +83,8 @@ Drift reference is DDIM with 1000 steps (eta = 0, same noise), the finest discre
 
 `eps_cosine` finished 2026-11-01 22:53 UTC: 100k steps, final loss 0.0552 (mean of last 50 log points 0.0544), 6.5 h of training on one flex v6e-1 (session total 7.2 h, $9.74). Deliverables in `docs/figs/eps_cosine/`.
 
+`x0_cosine` and `v_cosine` finished 2026-11-05 01:27 / 01:26 UTC: 100k steps each from step 0, final loss 0.0516 (x0 target) and 0.1065 (v target; losses are in different units across targets and are not comparable), 6.4 h of training each on one flex v6e-1 (session totals 7.4 h, $10.01 each). Deliverables in `docs/figs/x0_cosine/` and `docs/figs/v_cosine/`; all grids use seed 0, so the same initial noise is shown for every model.
+
 
 ## Status
 
