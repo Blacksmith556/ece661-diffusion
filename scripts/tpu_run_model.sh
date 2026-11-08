@@ -56,25 +56,28 @@ start_session(){            # sets SID/HOST; returns 1 when no zone has flex cap
   return 1
 }
 
-launch(){                   # sync + setup + detached training; 1 = infra failure, 2 = resume test failed
-  if $SSH "$HOST" "pgrep -f '[t]rain.py --config $CFG' >/dev/null" 2>/dev/null; then
-    log "train.py for $CFG is already running on $HOST; attaching without relaunch"; return 0
+launch(){                   # sync, then ONE detached VM-side chain: setup && train. 1 = infra failure, 2 = resume test failed
+  # The chain runs under setsid on the VM, so once sync has finished nothing depends on the laptop staying alive
+  # (on 2026-11-04 the laptop-side orchestrator died between setup and launch and left two VMs idle).
+  if $SSH "$HOST" "pgrep -f '[t]rain.py --config $CFG|[t]pu_chain_$NAME' >/dev/null" 2>/dev/null; then
+    log "train.py / setup chain for $CFG is already running on $HOST; attaching without relaunch"; return 0
   fi
   bash scripts/sync_to_tpu.sh "$HOST" >> "$OLOG" 2>&1 || return 1
-  $SSH "$HOST" 'cd ~/ece661-diffusion && bash scripts/tpu_setup.sh' >> "$OLOG" 2>&1 || return 1
   if [ "${RESUME_TEST:-0}" = "1" ]; then
+    $SSH "$HOST" 'cd ~/ece661-diffusion && bash scripts/tpu_setup.sh' >> "$OLOG" 2>&1 || return 1
     log "running short resume test"
     $SSH "$HOST" 'cd ~/ece661-diffusion && bash scripts/tpu_resume_test.sh' > docs/tpu_logs/${NAME}_resume_test.log 2>&1
     tail -n 3 docs/tpu_logs/${NAME}_resume_test.log | tee -a "$OLOG"
     grep -q "RESUME TEST OK" docs/tpu_logs/${NAME}_resume_test.log || { log "resume test FAILED"; return 2; }
     RESUME_TEST=0
   fi
-  # setsid -f fully detaches the trainer from the ssh session (a plain nohup ... & kept ssh from returning)
-  timeout 120 $SSH -n "$HOST" "cd ~/ece661-diffusion && setsid -f bash scripts/tpu_train.sh $CFG $STEPS > /dev/null 2>&1 < /dev/null; sleep 3; pgrep -f '[t]rain.py --config $CFG' >/dev/null && echo launched" >> "$OLOG" 2>&1 || return 1
-  log "training launched on $HOST (resumes if latest.pt exists)"
+  # $0 of the chain shell is tpu_chain_<name> so it can be found with pgrep; tpu_train.sh itself holds a flock.
+  timeout 120 $SSH -n "$HOST" "cd ~/ece661-diffusion && mkdir -p ~/logs && rm -f ~/logs/setup_$NAME.failed && setsid -f bash -c 'bash scripts/tpu_setup.sh > ~/logs/setup_$NAME.log 2>&1 && exec bash scripts/tpu_train.sh $CFG $STEPS; echo SETUP_FAILED > ~/logs/setup_$NAME.failed' tpu_chain_$NAME > /dev/null 2>&1 < /dev/null; sleep 3; pgrep -f '[t]pu_chain_$NAME|[t]rain.py --config $CFG' >/dev/null && echo launched" >> "$OLOG" 2>&1 || return 1
+  log "setup+training chain launched on $HOST (training resumes if latest.pt exists)"
 }
 
-status_remote(){ timeout 90 $SSH -n "$HOST" "cat $OUT/runs/$NAME/status 2>/dev/null | tr -d '\n'; echo -n ' | '; tail -n 1 ~/logs/$NAME.log 2>/dev/null"; }
+status_remote(){ timeout 90 $SSH -n "$HOST" "cat $OUT/runs/$NAME/status ~/logs/setup_$NAME.failed 2>/dev/null | tr -d '
+'; echo -n ' | '; tail -n 1 ~/logs/$NAME.log 2>/dev/null || tail -n 1 ~/logs/setup_$NAME.log 2>/dev/null | cut -c1-120"; }
 
 if [ -n "${ATTACH_SID:-}" ]; then   # monitor an already running session instead of reserving a new one
   SID="$ATTACH_SID"; HOST="ece661-${SID:0:8}"; log "attaching to existing session $SID ($HOST)"
@@ -111,6 +114,7 @@ while true; do
     case "$st" in
       DONE*)   log "training DONE"; stop_session; exit 0 ;;
       FAILED*) log "training FAILED; see $OUT/runs/$NAME/train.log"; $SSH "$HOST" "tail -n 40 ~/logs/$NAME.log" >> "$OLOG" 2>&1; stop_session; exit 2 ;;
+      SETUP_FAILED*) log "VM setup FAILED"; $SSH "$HOST" "tail -n 40 ~/logs/setup_$NAME.log" >> "$OLOG" 2>&1; stop_session; exit 4 ;;
     esac
   done
 done
