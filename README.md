@@ -136,8 +136,8 @@ instability of eps-prediction near t=T and the motivation for v-prediction.
 | v_cosine     | 7.4       | 10.01     |                                        |
 | eps_linear   | 6.6       | 8.96      |                                        |
 | x0_linear    | 6.7       | 8.99      |                                        |
-| v_linear     |           |           | launched 2026-11-09 21:24 UTC          |
-| cfg          |           |           | launched 2026-11-09 21:24 UTC          |
+| v_linear     |           |           | orchestrator started 2026-11-09 21:23 UTC; flex pool exhausted in all 5 zones, retrying (failed reservations are charged $0) |
+| cfg          |           |           | same; config name `cfg_eps_cosine`      |
 | **total**    |           | **48.90** | of the $150 cap shown by the CLI       |
 
 Per-session lines (reservation and final charge) are appended automatically to `docs/spend.log`.
