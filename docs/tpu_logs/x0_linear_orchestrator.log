@@ -8,3 +8,91 @@ VS Code:  code --remote ssh-remote+ece661-851f421d /home/kuo_yang
 Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
 Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
 2026-11-08T14:55:06Z x0_linear START europe-west4-a Reserves $12.15 has $93.75 left after this, of $150. 
+2026-11-08T14:56:53Z [x0_linear] session 851f421dba1e5406 running, ssh ok (ece661-851f421d)
+synced
+launched
+2026-11-08T15:08:50Z [x0_linear] setup+training chain launched on ece661-851f421d (training resumes if latest.pt exists)
+2026-11-08T15:13:54Z [x0_linear] RUNNING | step     100  loss 0.24842  lr 4.00e-06  1166.1 ms/step  elapsed 1.9 min
+2026-11-08T15:18:58Z [x0_linear] RUNNING | step    1300  loss 0.12023  lr 5.20e-05  216.4 ms/step  elapsed 7.1 min
+2026-11-08T15:24:01Z [x0_linear] RUNNING | step    2700  loss 0.11747  lr 1.08e-04  215.3 ms/step  elapsed 12.1 min
+2026-11-08T15:29:04Z [x0_linear] RUNNING | step    4100  loss 0.11566  lr 1.64e-04  215.7 ms/step  elapsed 17.1 min
+2026-11-08T15:34:08Z [x0_linear] RUNNING | step    5500  loss 0.11657  lr 2.00e-04  221.4 ms/step  elapsed 22.5 min
+2026-11-08T15:39:11Z [x0_linear] RUNNING | step    6600  loss 0.11387  lr 2.00e-04  222.9 ms/step  elapsed 27.3 min
+2026-11-08T15:44:14Z [x0_linear] RUNNING | step    8000  loss 0.11403  lr 2.00e-04  222.8 ms/step  elapsed 32.5 min
+2026-11-08T15:49:18Z [x0_linear] RUNNING | step    9100  loss 0.11326  lr 2.00e-04  223.4 ms/step  elapsed 37.4 min
+2026-11-08T15:54:21Z [x0_linear] RUNNING | step   10400  loss 0.11535  lr 2.00e-04  218.3 ms/step  elapsed 42.4 min
+2026-11-08T15:59:24Z [x0_linear] RUNNING | step   11800  loss 0.11260  lr 2.00e-04  218.7 ms/step  elapsed 47.5 min
+2026-11-08T16:04:28Z [x0_linear] RUNNING | step   13200  loss 0.11513  lr 2.00e-04  219.5 ms/step  elapsed 52.6 min
+2026-11-08T16:09:32Z [x0_linear] RUNNING | step   14600  loss 0.11372  lr 2.00e-04  219.3 ms/step  elapsed 57.8 min
+2026-11-08T16:14:36Z [x0_linear] RUNNING | step   15900  loss 0.11385  lr 2.00e-04  218.9 ms/step  elapsed 62.8 min
+2026-11-08T16:19:39Z [x0_linear] RUNNING | step   16900  loss 0.11265  lr 2.00e-04  221.4 ms/step  elapsed 68.0 min
+2026-11-08T16:24:42Z [x0_linear] RUNNING | step   18200  loss 0.11436  lr 2.00e-04  221.4 ms/step  elapsed 72.8 min
+2026-11-08T16:29:46Z [x0_linear] RUNNING | step   19600  loss 0.11384  lr 2.00e-04  221.5 ms/step  elapsed 77.9 min
+2026-11-08T16:34:50Z [x0_linear] RUNNING | step   20800  loss 0.11470  lr 2.00e-04  222.5 ms/step  elapsed 82.9 min
+2026-11-08T16:39:53Z [x0_linear] RUNNING | step   22200  loss 0.11473  lr 2.00e-04  222.3 ms/step  elapsed 88.1 min
+2026-11-08T16:44:57Z [x0_linear] RUNNING | step   23600  loss 0.11254  lr 2.00e-04  222.2 ms/step  elapsed 93.3 min
+2026-11-08T16:50:01Z [x0_linear] RUNNING | step   24900  loss 0.11238  lr 2.00e-04  223.1 ms/step  elapsed 98.1 min
+2026-11-08T16:55:04Z [x0_linear] RUNNING | step   26200  loss 0.11327  lr 2.00e-04  222.8 ms/step  elapsed 103.2 min
+2026-11-08T17:00:08Z [x0_linear] RUNNING | step   27600  loss 0.11255  lr 2.00e-04  222.7 ms/step  elapsed 108.4 min
+2026-11-08T17:05:11Z [x0_linear] RUNNING | step   28900  loss 0.11360  lr 2.00e-04  222.7 ms/step  elapsed 113.2 min
+2026-11-08T17:10:15Z [x0_linear] RUNNING | step   30200  loss 0.11453  lr 2.00e-04  223.0 ms/step  elapsed 118.3 min
+2026-11-08T17:15:18Z [x0_linear] RUNNING | step   31600  loss 0.11210  lr 2.00e-04  222.9 ms/step  elapsed 123.4 min
+2026-11-08T17:20:22Z [x0_linear] RUNNING | step   33000  loss 0.11446  lr 2.00e-04  222.0 ms/step  elapsed 128.6 min
+2026-11-08T17:25:25Z [x0_linear] RUNNING | step   34300  loss 0.11408  lr 2.00e-04  222.0 ms/step  elapsed 133.5 min
+2026-11-08T17:30:29Z [x0_linear] RUNNING | step   35600  loss 0.11320  lr 2.00e-04  220.5 ms/step  elapsed 138.6 min
+2026-11-08T17:35:32Z [x0_linear] RUNNING | step   37000  loss 0.11387  lr 2.00e-04  220.5 ms/step  elapsed 143.7 min
+2026-11-08T17:40:36Z [x0_linear] RUNNING | step   38400  loss 0.11231  lr 2.00e-04  222.1 ms/step  elapsed 148.9 min
+2026-11-08T17:45:39Z [x0_linear] RUNNING | step   39700  loss 0.11413  lr 2.00e-04  222.5 ms/step  elapsed 153.7 min
+2026-11-08T17:50:43Z [x0_linear] RUNNING | step   41000  loss 0.11441  lr 2.00e-04  221.4 ms/step  elapsed 159.0 min
+2026-11-08T17:55:46Z [x0_linear] RUNNING | step   42300  loss 0.11135  lr 2.00e-04  220.7 ms/step  elapsed 163.8 min
+2026-11-08T18:00:49Z [x0_linear] RUNNING | step   43700  loss 0.11223  lr 2.00e-04  220.8 ms/step  elapsed 168.9 min
+2026-11-08T18:05:52Z [x0_linear] RUNNING | [train] saved checkpoint at step 45000
+2026-11-08T18:10:55Z [x0_linear] RUNNING | step   46400  loss 0.11334  lr 2.00e-04  220.9 ms/step  elapsed 179.2 min
+2026-11-08T18:16:00Z [x0_linear] RUNNING | step   47800  loss 0.11300  lr 2.00e-04  221.1 ms/step  elapsed 184.3 min
+2026-11-08T18:21:04Z [x0_linear] RUNNING | step   49100  loss 0.11271  lr 2.00e-04  221.5 ms/step  elapsed 189.1 min
+2026-11-08T18:26:07Z [x0_linear] RUNNING | step   50400  loss 0.11270  lr 2.00e-04  220.4 ms/step  elapsed 194.2 min
+2026-11-08T18:31:11Z [x0_linear] RUNNING | step   51800  loss 0.11302  lr 2.00e-04  220.1 ms/step  elapsed 199.3 min
+2026-11-08T18:36:14Z [x0_linear] RUNNING | step   53200  loss 0.11335  lr 2.00e-04  221.4 ms/step  elapsed 204.5 min
+2026-11-08T18:41:18Z [x0_linear] RUNNING | step   54500  loss 0.11221  lr 2.00e-04  220.6 ms/step  elapsed 209.3 min
+2026-11-08T18:46:22Z [x0_linear] RUNNING | step   55900  loss 0.11331  lr 2.00e-04  221.4 ms/step  elapsed 214.7 min
+2026-11-08T18:51:26Z [x0_linear] RUNNING | step   57200  loss 0.11255  lr 2.00e-04  221.7 ms/step  elapsed 219.5 min
+2026-11-08T18:56:29Z [x0_linear] RUNNING | step   58600  loss 0.11294  lr 2.00e-04  223.4 ms/step  elapsed 224.7 min
+2026-11-08T19:01:32Z [x0_linear] RUNNING | step   60000  loss 0.11350  lr 2.00e-04  222.7 ms/step  elapsed 229.8 min
+2026-11-08T19:06:36Z [x0_linear] RUNNING | step   61200  loss 0.11260  lr 2.00e-04  220.5 ms/step  elapsed 234.8 min
+2026-11-08T19:11:40Z [x0_linear] RUNNING | step   62600  loss 0.11285  lr 2.00e-04  220.7 ms/step  elapsed 239.9 min
+2026-11-08T19:16:43Z [x0_linear] RUNNING | step   63900  loss 0.11304  lr 2.00e-04  220.8 ms/step  elapsed 244.7 min
+2026-11-08T19:21:48Z [x0_linear] RUNNING | step   65200  loss 0.11173  lr 2.00e-04  223.8 ms/step  elapsed 249.8 min
+2026-11-08T19:26:52Z [x0_linear] RUNNING | step   66600  loss 0.11352  lr 2.00e-04  226.0 ms/step  elapsed 255.0 min
+2026-11-08T19:31:56Z [x0_linear] RUNNING | step   68000  loss 0.11416  lr 2.00e-04  224.8 ms/step  elapsed 260.3 min
+2026-11-08T19:37:00Z [x0_linear] RUNNING | step   69300  loss 0.11340  lr 2.00e-04  225.5 ms/step  elapsed 265.1 min
+2026-11-08T19:42:04Z [x0_linear] RUNNING | step   70600  loss 0.11248  lr 2.00e-04  221.7 ms/step  elapsed 270.2 min
+2026-11-08T19:47:08Z [x0_linear] RUNNING | step   72000  loss 0.11340  lr 2.00e-04  221.5 ms/step  elapsed 275.4 min
+2026-11-08T19:52:12Z [x0_linear] RUNNING | step   73300  loss 0.11308  lr 2.00e-04  221.0 ms/step  elapsed 280.2 min
+2026-11-08T19:57:15Z [x0_linear] RUNNING | step   74700  loss 0.11228  lr 2.00e-04  221.4 ms/step  elapsed 285.4 min
+2026-11-08T20:02:19Z [x0_linear] RUNNING | step   76000  loss 0.11146  lr 2.00e-04  222.5 ms/step  elapsed 290.4 min
+2026-11-08T20:07:22Z [x0_linear] RUNNING | step   77400  loss 0.11282  lr 2.00e-04  222.2 ms/step  elapsed 295.7 min
+2026-11-08T20:12:26Z [x0_linear] RUNNING | step   78700  loss 0.11270  lr 2.00e-04  221.9 ms/step  elapsed 300.5 min
+2026-11-08T20:17:29Z [x0_linear] RUNNING | [train] saved checkpoint at step 80000
+2026-11-08T20:22:33Z [x0_linear] RUNNING | step   81300  loss 0.11189  lr 2.00e-04  225.5 ms/step  elapsed 310.7 min
+2026-11-08T20:27:37Z [x0_linear] RUNNING | step   82700  loss 0.11122  lr 2.00e-04  227.2 ms/step  elapsed 316.0 min
+2026-11-08T20:32:40Z [x0_linear] RUNNING | step   84000  loss 0.11083  lr 2.00e-04  225.7 ms/step  elapsed 320.8 min
+2026-11-08T20:37:45Z [x0_linear] RUNNING | step   85300  loss 0.11190  lr 2.00e-04  221.0 ms/step  elapsed 325.9 min
+2026-11-08T20:42:50Z [x0_linear] RUNNING | step   86700  loss 0.11276  lr 2.00e-04  221.7 ms/step  elapsed 331.1 min
+2026-11-08T20:47:53Z [x0_linear] RUNNING | step   88000  loss 0.11256  lr 2.00e-04  222.5 ms/step  elapsed 335.9 min
+2026-11-08T20:52:56Z [x0_linear] RUNNING | step   89400  loss 0.11190  lr 2.00e-04  221.7 ms/step  elapsed 341.1 min
+2026-11-08T20:58:00Z [x0_linear] RUNNING | step   90700  loss 0.11075  lr 2.00e-04  226.2 ms/step  elapsed 346.2 min
+2026-11-08T21:03:04Z [x0_linear] RUNNING | step   92000  loss 0.11202  lr 2.00e-04  226.4 ms/step  elapsed 351.1 min
+2026-11-08T21:08:08Z [x0_linear] RUNNING | step   93400  loss 0.11415  lr 2.00e-04  221.7 ms/step  elapsed 356.3 min
+2026-11-08T21:13:12Z [x0_linear] RUNNING | step   94800  loss 0.11333  lr 2.00e-04  222.1 ms/step  elapsed 361.5 min
+2026-11-08T21:18:15Z [x0_linear] RUNNING | step   96100  loss 0.11307  lr 2.00e-04  223.9 ms/step  elapsed 366.5 min
+2026-11-08T21:23:19Z [x0_linear] RUNNING | step   97400  loss 0.11028  lr 2.00e-04  223.9 ms/step  elapsed 371.4 min
+2026-11-08T21:28:22Z [x0_linear] RUNNING | step   98800  loss 0.11191  lr 2.00e-04  223.0 ms/step  elapsed 376.6 min
+2026-11-08T21:33:24Z [x0_linear] DONE | == 2026-11-08T21:33:15Z exit status DONE ==
+2026-11-08T21:33:24Z [x0_linear] training DONE
+{
+  "id": "851f421dba1e5406",
+  "name": "ece661-grp-20d1-21cbc1642901-3a3ed8",
+  "state": "deleting",
+  "detail": "Deletion requested, awaiting provider confirmation."
+}
+2026-11-08T21:34:31Z x0_linear 851f421dba1e5406 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       6.7     8.99  2026-11-09T00:04

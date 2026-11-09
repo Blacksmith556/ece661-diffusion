@@ -3,7 +3,8 @@
     python eval/fid_is.py --ckpt checkpoints/eps_cosine/latest.pt --steps 10,20,50,100 --n 10000 \
         --out docs/results/fid_eps_cosine.json
 
-FID is against the CIFAR-10 train set (50k images, Inception-v3 pool3, torch-fidelity); IS uses 10 splits.
+FID is reported as FID-10k: 10k generated samples against the CIFAR-10 train set (50k images, Inception-v3 pool3,
+torch-fidelity); IS uses 10 splits. Smaller sample counts bias FID upward, so FID-10k is not comparable to 50k-sample FIDs.
 Samples for each step count start from the same N noise tensors (seed), so step counts are directly comparable.
 Inception weights and cached CIFAR statistics go to <repo>/.cache (C: is full on the dev laptop).
 """
@@ -97,6 +98,7 @@ def main():
             res = json.load(f)
     res.update({"name": cfg["name"], "target": cfg["target"], "schedule": cfg["schedule"], "ckpt_step": ckpt_step,
                 "n": args.n, "seed": args.seed, "guidance": args.guidance, "fid_reference": "cifar10-train (50k)"})
+    res["metric"] = f"FID-{args.n//1000}k vs cifar10-train (50k); IS 10 splits"
     res.setdefault("ddim", {})
     for s in [int(v) for v in args.steps.split(",")]:
         t0 = time.time()
@@ -109,7 +111,7 @@ def main():
         m = compute_fid_is(x)
         m["gen_seconds"] = round(t_gen, 1)
         res["ddim"][str(s)] = m
-        print(f"[fid] {cfg['name']} step{ckpt_step} DDIM-{s}: FID {m['fid']:.2f}  IS {m['is_mean']:.2f}+-{m['is_std']:.2f}  "
+        print(f"[fid] {cfg['name']} step{ckpt_step} DDIM-{s}: FID-{args.n//1000}k {m['fid']:.2f}  IS {m['is_mean']:.2f}+-{m['is_std']:.2f}  "
               f"(gen {t_gen:.0f}s)", flush=True)
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, "w") as f:

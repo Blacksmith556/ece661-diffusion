@@ -6,3 +6,7 @@
 2026-11-05T01:31:41Z v_cosine 519d52e6b21705c0 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       7.4    10.01  2026-11-05T03:13
 2026-11-08T14:54:33Z eps_linear START europe-west4-a Reserves $12.15 has $106.11 left after this, of $150. 
 2026-11-08T14:55:06Z x0_linear START europe-west4-a Reserves $12.15 has $93.75 left after this, of $150. 
+2026-11-08T21:33:07Z eps_linear f2063dc8dc25426a ece661-grp-20d1-21cbc1642 ct6e-standard-1t  ended        6.6     8.96  2026-11-09T00:03
+2026-11-08T21:34:31Z x0_linear 851f421dba1e5406 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       6.7     8.99  2026-11-09T00:04
+2026-11-09T21:24:01Z v_linear START europe-west4-a Reserves $12.15 has $88.16 left after this, of $150. 
+2026-11-09T21:24:48Z cfg_eps_cosine START europe-west4-a Reserves $12.15 has $76.01 left after this, of $150. 

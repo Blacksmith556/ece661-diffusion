@@ -1,0 +1,8 @@
+2026-11-09T21:22:59Z [v_linear] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $88.16 left after this, of $150.
+Id:       df134cca326cc759
+Name:     ece661-grp-20d1-21cbc1642901-010633
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T21:24:01Z v_linear START europe-west4-a Reserves $12.15 has $88.16 left after this, of $150. 

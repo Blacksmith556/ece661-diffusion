@@ -1,0 +1,37 @@
+{
+  "name": "v_cosine",
+  "target": "v",
+  "schedule": "cosine",
+  "ckpt_step": 100000,
+  "n": 10000,
+  "seed": 0,
+  "guidance": null,
+  "fid_reference": "cifar10-train (50k)",
+  "metric": "FID-10k vs cifar10-train (50k); IS 10 splits",
+  "ddim": {
+    "10": {
+      "fid": 25.578698062280978,
+      "is_mean": 7.281962082668736,
+      "is_std": 0.16206845447845716,
+      "gen_seconds": 137.2
+    },
+    "20": {
+      "fid": 16.470557361343992,
+      "is_mean": 7.679794831356216,
+      "is_std": 0.22686518469535943,
+      "gen_seconds": 282.2
+    },
+    "50": {
+      "fid": 12.956976787072392,
+      "is_mean": 7.897124461356,
+      "is_std": 0.2303157977764535,
+      "gen_seconds": 688.5
+    },
+    "100": {
+      "fid": 11.850580203868333,
+      "is_mean": 7.993464330337993,
+      "is_std": 0.22391747141719257,
+      "gen_seconds": 1377.2
+    }
+  }
+}
