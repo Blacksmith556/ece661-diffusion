@@ -101,6 +101,13 @@ is the same function of (x0_hat, eps_hat). The per-timestep x0-error evaluator r
 and 0.1116 (x0 target), 6.35 h of training each (0.22 s/step) on one flex v6e-1 (session totals 6.6 / 6.7 h, $8.96 / $8.99).
 Deliverables in `docs/figs/eps_linear/` and `docs/figs/x0_linear/`.
 
+`v_linear` finished 2026-11-10 06:23 UTC: 100k steps from step 0, final loss 0.1415 (v target), 6.4 h of training on one flex v6e-1
+(flex capacity in europe-west4-a returned after ~2 h of retries; session total 6.8 h, $9.20). Deliverables in `docs/figs/v_linear/`.
+
+`cfg_eps_cosine` (CFG model, configs/cfg.yaml) found no flex capacity in any zone for 130 min on 2026-11-09 and was launched
+on an **on-demand** v6e-1 ($2.70/h) with Kuo's explicit OK on 2026-11-13 19:15 UTC (`ON_DEMAND=1 bash scripts/tpu_run_model.sh
+configs/cfg.yaml 100000 8`).
+
 ## Results so far
 
 All FIDs in this repo are **FID-10k** (10k generated samples); they are biased upward relative to the usual 50k-sample FID and
@@ -154,9 +161,9 @@ instability of eps-prediction near t=T and the motivation for v-prediction.
 | v_cosine     | 7.4       | 10.01     |                                        |
 | eps_linear   | 6.6       | 8.96      |                                        |
 | x0_linear    | 6.7       | 8.99      |                                        |
-| v_linear     |           |           | orchestrator started 2026-11-09 21:23 UTC; flex pool exhausted in all 5 zones, retrying (failed reservations are charged $0) |
-| cfg          |           |           | same; config name `cfg_eps_cosine`      |
-| **total**    |           | **48.90** | of the $150 cap shown by the CLI       |
+| v_linear     | 6.8       | 9.20      | flex, after ~2 h of exhausted-pool retries (failed reservations charged $0) |
+| cfg          |           |           | on-demand from 2026-11-13 19:15 UTC, expected ~6.6 h x $2.70 = ~$18; config name `cfg_eps_cosine` |
+| **total**    |           | **58.10** | charged so far, of the $150 cap shown by the CLI (~$76 expected after CFG) |
 
 Per-session lines (reservation and final charge) are appended automatically to `docs/spend.log`.
 
@@ -165,9 +172,9 @@ Per-session lines (reservation and final charge) are appended automatically to `
 
 - [x] Phase 1: modules, tests, tiny runs for eps/x0/v, samplers, sample grids
 - [x] Phase 1: TPU pilot (eps + cosine, 2k steps, 0.22 s/step on v6e-1) and budget report: docs/PILOT_REPORT.md
-- [ ] Phase 2: six study models (5/6 trained; v_linear running), FID-10k/IS at 10/20/50/100 DDIM steps (3/6 done), grids (5/6)
-- [ ] Phase 3: trajectory drift, per-timestep x0 error (3/6 done)
-- [ ] Phase 4: CFG model (training), ResNet-20 classifier (done), guidance sweep
+- [x] Phase 2: six study models trained (100k each); FID-10k/IS at 10/20/50/100 DDIM steps (5/6 done, v_linear running); grids for all six
+- [ ] Phase 3: trajectory drift, per-timestep x0 error (5/6 done); summary plots in docs/figs/summary/
+- [ ] Phase 4: CFG model (training on-demand since 2026-11-13), ResNet-20 classifier (done), guidance sweep
 
 ## References
 

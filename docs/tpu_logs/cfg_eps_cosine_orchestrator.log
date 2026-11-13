@@ -211,3 +211,8 @@ VS Code:  code --remote ssh-remote+ece661-8e25a15e /home/kuo_yang
 Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
 Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
 2026-11-13T19:15:12Z cfg_eps_cosine START europe-west4-a ON-DEMAND Reserves $21.60 has $68.68 left after this, of $150. 
+2026-11-13T19:16:08Z [cfg_eps_cosine] session 8e25a15e65afa188 running, ssh ok (ece661-8e25a15e)
+synced
+launched
+2026-11-13T19:24:29Z [cfg_eps_cosine] setup+training chain launched on ece661-8e25a15e (training resumes if latest.pt exists)
+2026-11-13T19:29:33Z [cfg_eps_cosine] RUNNING | step     100  loss 0.99285  lr 4.00e-06  1176.3 ms/step  elapsed 2.0 min
