@@ -1,0 +1,37 @@
+{
+  "name": "eps_linear",
+  "target": "eps",
+  "schedule": "linear",
+  "ckpt_step": 100000,
+  "n": 10000,
+  "seed": 0,
+  "guidance": null,
+  "fid_reference": "cifar10-train (50k)",
+  "metric": "FID-10k vs cifar10-train (50k); IS 10 splits",
+  "ddim": {
+    "10": {
+      "fid": 19.95851785388959,
+      "is_mean": 7.542733181259844,
+      "is_std": 0.1856244333738291,
+      "gen_seconds": 147.8
+    },
+    "20": {
+      "fid": 16.351857888079508,
+      "is_mean": 7.8097639179515905,
+      "is_std": 0.20286101272095117,
+      "gen_seconds": 286.3
+    },
+    "50": {
+      "fid": 14.838899522344889,
+      "is_mean": 7.877632220817499,
+      "is_std": 0.23001056186956878,
+      "gen_seconds": 696.4
+    },
+    "100": {
+      "fid": 13.977269709777545,
+      "is_mean": 7.921121624408383,
+      "is_std": 0.23055941020878945,
+      "gen_seconds": 1358.4
+    }
+  }
+}

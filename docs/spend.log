@@ -17,3 +17,36 @@
 2026-11-09T21:44:41Z v_linear 161990cc84c78a6d ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:43  # flex allocation failed (ZONE_RESOURCE_POOL_EXHAUSTED), not charged
 2026-11-09T21:44:42Z cfg_eps_cosine d1eec9163d36ad2e ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:33  # flex allocation failed (ZONE_RESOURCE_POOL_EXHAUSTED), not charged
 2026-11-09T21:44:42Z v_linear df134cca326cc759 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:32  # flex allocation failed (ZONE_RESOURCE_POOL_EXHAUSTED), not charged
+2026-11-09T21:45:42Z cfg_eps_cosine START europe-west4-a Reserves $12.15 has $76.03 left after this, of $150. 
+2026-11-09T21:55:23Z cfg_eps_cosine 8bb3fe7714a1da34 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:54
+2026-11-09T21:55:42Z v_linear START europe-west4-a Reserves $12.15 has $76.01 left after this, of $150. 
+2026-11-09T21:56:26Z cfg_eps_cosine START us-east5-a Reserves $12.15 has $75.80 left after this, of $150. 
+2026-11-09T22:05:30Z v_linear 63e3b471e94ebc3a ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:04
+2026-11-09T22:06:44Z cfg_eps_cosine 7997d672eb5d6834 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:05
+2026-11-09T22:07:46Z cfg_eps_cosine START us-east5-b Reserves $12.15 has $76.04 left after this, of $150. 
+2026-11-09T22:16:37Z v_linear START europe-west4-a Reserves $12.15 has $75.98 left after this, of $150. 
+2026-11-09T22:17:27Z cfg_eps_cosine 888d21e9a1fc3d59 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:16
+2026-11-09T22:26:20Z v_linear bf8862482d7cbdf0 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:25
+2026-11-09T22:27:22Z v_linear START us-east5-a Reserves $12.15 has $88.16 left after this, of $150. 
+2026-11-09T22:28:32Z cfg_eps_cosine START europe-west4-a Reserves $12.15 has $75.81 left after this, of $150. 
+2026-11-09T22:37:41Z v_linear 279ec950396fa631 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:36
+2026-11-09T22:38:18Z cfg_eps_cosine 49671d490164fe74 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:37
+2026-11-09T22:39:20Z cfg_eps_cosine START us-east5-a Reserves $12.15 has $88.16 left after this, of $150. 
+2026-11-09T22:48:46Z v_linear START europe-west4-a Reserves $12.15 has $76.00 left after this, of $150. 
+2026-11-09T22:49:31Z cfg_eps_cosine d0bbe5d2b5893068 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:48
+2026-11-09T22:58:30Z v_linear f634dd2946a15d9c ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:57
+2026-11-09T22:59:32Z v_linear START us-east5-a Reserves $12.15 has $76.03 left after this, of $150. 
+2026-11-09T23:00:37Z cfg_eps_cosine START europe-west4-a Reserves $12.15 has $75.81 left after this, of $150. 
+2026-11-09T23:09:19Z v_linear fbdf8eda509354d6 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:08
+2026-11-09T23:10:23Z v_linear START us-east5-b Reserves $12.15 has $76.00 left after this, of $150. 
+2026-11-09T23:10:55Z cfg_eps_cosine 3feaed599d45a51b ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:09
+2026-11-09T23:11:58Z cfg_eps_cosine START us-east5-a Reserves $12.15 has $75.82 left after this, of $150. 
+2026-11-09T23:20:37Z v_linear 010ceb9038a059b9 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:19
+2026-11-09T23:22:11Z cfg_eps_cosine 0fb8c82a700e1320 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:20
+2026-11-09T23:23:13Z cfg_eps_cosine START us-east5-b Reserves $12.15 has $88.16 left after this, of $150. 
+2026-11-09T23:31:40Z v_linear START europe-west4-a Reserves $12.15 has $75.98 left after this, of $150. 
+2026-11-09T23:33:22Z cfg_eps_cosine 79708d8730ba1826 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:32
+2026-11-09T23:34:31Z cfg_eps_cosine START southamerica-west1-a Reserves $12.15 has $75.85 left after this, of $150. 
+2026-11-09T23:44:53Z cfg_eps_cosine b2be00d6e2727d2b ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:43
+2026-11-10T06:27:36Z v_linear 209f6009df694313 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       6.8     9.20  2026-11-10T08:40
+2026-11-13T19:15:12Z cfg_eps_cosine START europe-west4-a ON-DEMAND Reserves $21.60 has $68.68 left after this, of $150. 

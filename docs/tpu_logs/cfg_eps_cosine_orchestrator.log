@@ -6,3 +6,208 @@ State:    pending
 Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
 Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
 2026-11-09T21:24:48Z cfg_eps_cosine START europe-west4-a Reserves $12.15 has $76.01 left after this, of $150. 
+2026-11-09T21:34:16Z [cfg_eps_cosine] session d1eec9163d36ad2e state=failed while waiting: d1eec9163d36ad2e ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:33
+2026-11-09T21:34:16Z [cfg_eps_cosine] session d1eec9163d36ad2e never became reachable
+{
+  "id": "d1eec9163d36ad2e",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T21:34:36Z cfg_eps_cosine d1eec9163d36ad2e ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:33
+2026-11-09T21:34:38Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-east5-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T21:34:38Z [cfg_eps_cosine] zone us-east5-a: 
+2026-11-09T21:34:38Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-east5-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T21:34:39Z [cfg_eps_cosine] zone us-east5-b: 
+2026-11-09T21:34:39Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-central1-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T21:34:39Z [cfg_eps_cosine] zone us-central1-b: 
+2026-11-09T21:34:40Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T21:34:40Z [cfg_eps_cosine] zone southamerica-west1-a: 
+2026-11-09T21:34:40Z [cfg_eps_cosine] no flex capacity in any zone (waiting 0 min so far); retry in 10 min
+2026-11-09T21:44:40Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $76.03 left after this, of $150.
+Id:       8bb3fe7714a1da34
+Name:     ece661-grp-20d1-21cbc1642901-01776c
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T21:45:42Z cfg_eps_cosine START europe-west4-a Reserves $12.15 has $76.03 left after this, of $150. 
+2026-11-09T21:55:02Z [cfg_eps_cosine] session 8bb3fe7714a1da34 state=failed while waiting: 8bb3fe7714a1da34 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:54
+2026-11-09T21:55:02Z [cfg_eps_cosine] session 8bb3fe7714a1da34 never became reachable
+{
+  "id": "8bb3fe7714a1da34",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T21:55:23Z cfg_eps_cosine 8bb3fe7714a1da34 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:54
+2026-11-09T21:55:24Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-east5-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $75.80 left after this, of $150.
+Id:       7997d672eb5d6834
+Name:     ece661-grp-20d1-21cbc1642901-0e5e6e
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T21:56:26Z cfg_eps_cosine START us-east5-a Reserves $12.15 has $75.80 left after this, of $150. 
+2026-11-09T22:06:23Z [cfg_eps_cosine] session 7997d672eb5d6834 state=failed while waiting: 7997d672eb5d6834 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:05
+2026-11-09T22:06:23Z [cfg_eps_cosine] session 7997d672eb5d6834 never became reachable
+{
+  "id": "7997d672eb5d6834",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T22:06:44Z cfg_eps_cosine 7997d672eb5d6834 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:05
+2026-11-09T22:06:45Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-east5-b
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $76.04 left after this, of $150.
+Id:       888d21e9a1fc3d59
+Name:     ece661-grp-20d1-21cbc1642901-981872
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T22:07:46Z cfg_eps_cosine START us-east5-b Reserves $12.15 has $76.04 left after this, of $150. 
+2026-11-09T22:17:06Z [cfg_eps_cosine] session 888d21e9a1fc3d59 state=failed while waiting: 888d21e9a1fc3d59 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:16
+2026-11-09T22:17:06Z [cfg_eps_cosine] session 888d21e9a1fc3d59 never became reachable
+{
+  "id": "888d21e9a1fc3d59",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T22:17:27Z cfg_eps_cosine 888d21e9a1fc3d59 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:16
+2026-11-09T22:17:28Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-central1-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:17:29Z [cfg_eps_cosine] zone us-central1-b: 
+2026-11-09T22:17:29Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:17:30Z [cfg_eps_cosine] zone southamerica-west1-a: 
+2026-11-09T22:17:30Z [cfg_eps_cosine] no flex capacity in any zone (waiting 42 min so far); retry in 10 min
+2026-11-09T22:27:30Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $75.81 left after this, of $150.
+Id:       49671d490164fe74
+Name:     ece661-grp-20d1-21cbc1642901-55ab37
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T22:28:32Z cfg_eps_cosine START europe-west4-a Reserves $12.15 has $75.81 left after this, of $150. 
+2026-11-09T22:37:57Z [cfg_eps_cosine] session 49671d490164fe74 state=failed while waiting: 49671d490164fe74 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:37
+2026-11-09T22:37:57Z [cfg_eps_cosine] session 49671d490164fe74 never became reachable
+{
+  "id": "49671d490164fe74",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T22:38:18Z cfg_eps_cosine 49671d490164fe74 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:37
+2026-11-09T22:38:18Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-east5-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $88.16 left after this, of $150.
+Id:       d0bbe5d2b5893068
+Name:     ece661-grp-20d1-21cbc1642901-82f346
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T22:39:20Z cfg_eps_cosine START us-east5-a Reserves $12.15 has $88.16 left after this, of $150. 
+2026-11-09T22:49:10Z [cfg_eps_cosine] session d0bbe5d2b5893068 state=failed while waiting: d0bbe5d2b5893068 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:48
+2026-11-09T22:49:10Z [cfg_eps_cosine] session d0bbe5d2b5893068 never became reachable
+{
+  "id": "d0bbe5d2b5893068",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T22:49:31Z cfg_eps_cosine d0bbe5d2b5893068 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:48
+2026-11-09T22:49:32Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-east5-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:49:33Z [cfg_eps_cosine] zone us-east5-b: 
+2026-11-09T22:49:33Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-central1-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:49:34Z [cfg_eps_cosine] zone us-central1-b: 
+2026-11-09T22:49:34Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:49:35Z [cfg_eps_cosine] zone southamerica-west1-a: 
+2026-11-09T22:49:35Z [cfg_eps_cosine] no flex capacity in any zone (waiting 74 min so far); retry in 10 min
+2026-11-09T22:59:35Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $75.81 left after this, of $150.
+Id:       3feaed599d45a51b
+Name:     ece661-grp-20d1-21cbc1642901-ff6be0
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T23:00:37Z cfg_eps_cosine START europe-west4-a Reserves $12.15 has $75.81 left after this, of $150. 
+2026-11-09T23:10:34Z [cfg_eps_cosine] session 3feaed599d45a51b state=failed while waiting: 3feaed599d45a51b ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:09
+2026-11-09T23:10:34Z [cfg_eps_cosine] session 3feaed599d45a51b never became reachable
+{
+  "id": "3feaed599d45a51b",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T23:10:55Z cfg_eps_cosine 3feaed599d45a51b ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:09
+2026-11-09T23:10:56Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-east5-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $75.82 left after this, of $150.
+Id:       0fb8c82a700e1320
+Name:     ece661-grp-20d1-21cbc1642901-2895ed
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T23:11:58Z cfg_eps_cosine START us-east5-a Reserves $12.15 has $75.82 left after this, of $150. 
+2026-11-09T23:21:50Z [cfg_eps_cosine] session 0fb8c82a700e1320 state=failed while waiting: 0fb8c82a700e1320 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:20
+2026-11-09T23:21:50Z [cfg_eps_cosine] session 0fb8c82a700e1320 never became reachable
+{
+  "id": "0fb8c82a700e1320",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T23:22:11Z cfg_eps_cosine 0fb8c82a700e1320 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:20
+2026-11-09T23:22:11Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-east5-b
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $88.16 left after this, of $150.
+Id:       79708d8730ba1826
+Name:     ece661-grp-20d1-21cbc1642901-4e7241
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T23:23:13Z cfg_eps_cosine START us-east5-b Reserves $12.15 has $88.16 left after this, of $150. 
+2026-11-09T23:33:01Z [cfg_eps_cosine] session 79708d8730ba1826 state=failed while waiting: 79708d8730ba1826 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:32
+2026-11-09T23:33:01Z [cfg_eps_cosine] session 79708d8730ba1826 never became reachable
+{
+  "id": "79708d8730ba1826",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T23:33:22Z cfg_eps_cosine 79708d8730ba1826 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:32
+2026-11-09T23:33:23Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in us-central1-b
+Error 409: the provider refused: ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in us-central1-b within the allocation window. Retry later or choose another allowed zone with --zone.
+2026-11-09T23:33:29Z [cfg_eps_cosine] zone us-central1-b: Error 409: the provider refused: ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in us-central1-b within the allocation w
+2026-11-09T23:33:29Z [cfg_eps_cosine] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $75.85 left after this, of $150.
+Id:       b2be00d6e2727d2b
+Name:     ece661-grp-20d1-21cbc1642901-1aa500
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T23:34:31Z cfg_eps_cosine START southamerica-west1-a Reserves $12.15 has $75.85 left after this, of $150. 
+2026-11-09T23:44:32Z [cfg_eps_cosine] session b2be00d6e2727d2b state=failed while waiting: b2be00d6e2727d2b ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:43
+2026-11-09T23:44:33Z [cfg_eps_cosine] session b2be00d6e2727d2b never became reachable
+{
+  "id": "b2be00d6e2727d2b",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T23:44:53Z cfg_eps_cosine b2be00d6e2727d2b ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:43
+2026-11-09T23:44:54Z [cfg_eps_cosine] no flex capacity for 130 min: STOP, ask Kuo before --on-demand
+2026-11-13T19:14:09Z [cfg_eps_cosine] reserving ON-DEMAND v6e-1 for 8h in europe-west4-a
+Reserves $21.60: ct6e-standard-1t (standard) at $2.7/h for 8 h. Your group has $68.68 left after this, of $150.
+Id:       8e25a15e65afa188
+Name:     ece661-grp-20d1-21cbc1642901-6822ff
+State:    created
+SSH:      ssh ece661-8e25a15e    (ssh kuo_yang@34.7.4.17)
+VS Code:  code --remote ssh-remote+ece661-8e25a15e /home/kuo_yang
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-13T19:15:12Z cfg_eps_cosine START europe-west4-a ON-DEMAND Reserves $21.60 has $68.68 left after this, of $150. 

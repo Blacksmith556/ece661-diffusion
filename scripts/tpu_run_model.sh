@@ -5,7 +5,7 @@
 #   bash scripts/tpu_run_model.sh configs/eps_cosine.yaml 100000 [hours=9]
 # Env: RESUME_TEST=1 runs scripts/tpu_resume_test.sh on the first session before the long run.
 #      ATTACH_SID=<id> monitors an existing session (relaunches only if no train.py is running there).
-#      ZONES="..." overrides the zone order.  Never uses --on-demand (rule: ask Kuo first).
+#      ZONES="..." overrides the zone order.  ON_DEMAND=1 uses --on-demand (only with Kuo's explicit OK).
 # Exit: 0 DONE | 2 training failed | 3 no flex capacity for > 2 h | 4 setup/sync failed repeatedly.
 # Logs: docs/tpu_logs/<name>_orchestrator.log ; spend lines appended to docs/spend.log.
 set -uo pipefail
@@ -21,6 +21,8 @@ OLOG=docs/tpu_logs/${NAME}_orchestrator.log; SPEND=docs/spend.log
 log(){ echo "$(date -u +%FT%TZ) [$NAME] $*" | tee -a "$OLOG"; }
 mask(){ sed 's/sk-[A-Za-z0-9_-]*/sk-***/g'; }
 SID=""; HOST=""; UNAVAIL_SINCE=""
+# ON_DEMAND=1 passes --on-demand ($2.70/h, no preemption). Only with Kuo's explicit OK (given 2026-11-13 for v_linear/cfg).
+if [ "${ON_DEMAND:-0}" = "1" ]; then ODFLAG="--on-demand"; KIND="ON-DEMAND"; else ODFLAG=""; KIND="flex-start"; fi
 
 record_spend(){ $ECE compute list 2>&1 | mask | grep -E "^$SID" | sed "s/^/$(date -u +%FT%TZ) $NAME /" | tee -a "$SPEND" >> "$OLOG"; }
 stop_session(){ if [ -n "$SID" ]; then $ECE compute stop "$SID" 2>&1 | mask >> "$OLOG"; sleep 20; record_spend; fi; SID=""; }
@@ -40,13 +42,13 @@ wait_ready(){               # running + ssh works, within 25 min
 
 start_session(){            # sets SID/HOST; returns 1 when no zone has flex capacity
   for z in $ZONES; do
-    log "reserving flex-start v6e-1 for ${HOURS}h in $z"
-    out=$($ECE compute start --shape v6e-1 --hours "$HOURS" --purpose project --zone "$z" --yes 2>&1 | mask)
+    log "reserving ${KIND} v6e-1 for ${HOURS}h in $z"
+    out=$($ECE compute start --shape v6e-1 --hours "$HOURS" --purpose project --zone "$z" --yes $ODFLAG 2>&1 | mask)
     echo "$out" >> "$OLOG"
     SID=$(echo "$out" | grep -oE '^Id: +[a-f0-9]{16}' | awk '{print $2}')
     if [ -n "$SID" ]; then
       HOST="ece661-${SID:0:8}"
-      echo "$(date -u +%FT%TZ) $NAME START $z $(echo "$out" | grep -oE 'Reserves \$[0-9.]+|has \$[0-9.]+ left after this, of \$[0-9.]+' | tr '\n' ' ')" | tee -a "$SPEND" >> "$OLOG"
+      echo "$(date -u +%FT%TZ) $NAME START $z $KIND $(echo "$out" | grep -oE 'Reserves \$[0-9.]+|has \$[0-9.]+ left after this, of \$[0-9.]+' | tr '\n' ' ')" | tee -a "$SPEND" >> "$OLOG"
       if wait_ready; then return 0; fi
       log "session $SID never became reachable"; stop_session
     else

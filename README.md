@@ -81,6 +81,18 @@ step 0 (train.py always passes `--resume`; the pilot's latest.pt was already in 
 LR schedule were restored, so it is equivalent to a flex-start preemption at step 2k; the other models start at 0.
 Drift reference is DDIM with 1000 steps (eta = 0, same noise), the finest discretization of the same sampling ODE.
 
+**DDIM timestep selection and x0 clipping (identical for every model).** `diffusion/samplers.py::ddim_timesteps(T, steps)`
+takes `torch.linspace(T-1, 0, steps).round()`: `steps` evenly spaced integer timesteps that always include both endpoints,
+t = 999 (first network call, from pure noise) and t = 0 (last call). For DDIM-10 with T = 1000 the timesteps are
+999, 888, 777, 666, 555, 444, 333, 222, 111, 0; the final update uses alpha_bar_prev = 1, i.e. the output is the clipped x0
+estimate at t = 0. This is the "linspace" rule (both ends included), not the "leading" rule (0, 100, ..., 900, which never
+evaluates t = 999) nor the "trailing" rule (999, 899, ..., 99, which never evaluates t = 0) in the terminology of
+Lin et al. 2024. DDIM-1000 is therefore exactly all 1000 timesteps. Clipping: every model output is first converted to
+(x0_hat, eps_hat) by `diffusion/targets.py::to_x0_eps`; x0_hat is then clamped to [-1, 1] and eps_hat is re-derived from
+the clamped x0_hat, for the eps, x0 and v targets alike (`predict_x0_eps`, `clip_x0=True` in every sampler call, DDPM and
+DDIM, in sample.py and all evaluators). So the three targets differ only in what the network predicts; the sampler update
+is the same function of (x0_hat, eps_hat). The per-timestep x0-error evaluator reports both the raw and the clipped estimate.
+
 `eps_cosine` finished 2026-11-01 22:53 UTC: 100k steps, final loss 0.0552 (mean of last 50 log points 0.0544), 6.5 h of training on one flex v6e-1 (session total 7.2 h, $9.74). Deliverables in `docs/figs/eps_cosine/`.
 
 `x0_cosine` and `v_cosine` finished 2026-11-05 01:27 / 01:26 UTC: 100k steps each from step 0, final loss 0.0516 (x0 target) and 0.1065 (v target; losses are in different units across targets and are not comparable), 6.4 h of training each on one flex v6e-1 (session totals 7.4 h, $10.01 each). Deliverables in `docs/figs/x0_cosine/` and `docs/figs/v_cosine/`; all grids use seed 0, so the same initial noise is shown for every model.
@@ -100,7 +112,9 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 
 | model      | DDIM-10 FID-10k | DDIM-20 FID-10k | DDIM-50 FID-10k | DDIM-100 FID-10k | DDIM-10 IS | DDIM-20 IS | DDIM-50 IS | DDIM-100 IS |
 |------------|-----------------|-----------------|-----------------|------------------|------------|------------|------------|-------------|
+| eps_linear | 19.96           | 16.35           | 14.84           | 13.98            | 7.54       | 7.81       | 7.88       | 7.92        |
 | eps_cosine | 47.71           | 25.69           | 17.19           | 14.88            | 7.18       | 7.83       | 8.20       | 8.28        |
+| x0_linear  | 55.16           | 44.43           | 37.82           | 36.16            | 6.15       | 6.46       | 6.50       | 6.55        |
 | x0_cosine  | 43.38           | 31.32           | 26.28           | 25.16            | 6.48       | 7.01       | 7.15       | 7.15        |
 | v_cosine   | 25.58           | 16.47           | 12.96           | 11.85            | 7.28       | 7.68       | 7.90       | 7.99        |
 
@@ -108,7 +122,9 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 
 | model      | DDIM-10 MSE | DDIM-20 MSE | DDIM-50 MSE | DDIM-100 MSE | DDIM-10 LPIPS | DDIM-20 LPIPS | DDIM-50 LPIPS | DDIM-100 LPIPS |
 |------------|-------------|-------------|-------------|--------------|---------------|---------------|---------------|----------------|
+| eps_linear | 0.0157      | 0.0047      | 0.0009      | 0.0002       | 0.0230        | 0.0071        | 0.0013        | 0.0003         |
 | eps_cosine | 0.0824      | 0.0329      | 0.0060      | 0.0013       | 0.0703        | 0.0298        | 0.0064        | 0.0017         |
+| x0_linear  | 0.0156      | 0.0044      | 0.0008      | 0.0002       | 0.0322        | 0.0093        | 0.0018        | 0.0005         |
 | x0_cosine  | 0.0631      | 0.0213      | 0.0041      | 0.0010       | 0.0544        | 0.0174        | 0.0037        | 0.0010         |
 | v_cosine   | 0.0678      | 0.0237      | 0.0044      | 0.0011       | 0.0564        | 0.0188        | 0.0038        | 0.0012         |
 
@@ -116,7 +132,9 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 
 | model      | t=10   | t=100  | t=300  | t=500  | t=700  | t=900  | t=999             |
 |------------|--------|--------|--------|--------|--------|--------|-------------------|
+| eps_linear | 0.0006 | 0.0090 | 0.0368 | 0.0886 | 0.1808 | 0.3147 | 0.5884 (0.76)     |
 | eps_cosine | 0.0003 | 0.0038 | 0.0147 | 0.0300 | 0.0569 | 0.1333 | 1.2436 (1.83e+04) |
+| x0_linear  | 0.0010 | 0.0098 | 0.0381 | 0.0887 | 0.1779 | 0.2414 | 0.2461            |
 | x0_cosine  | 0.0005 | 0.0042 | 0.0154 | 0.0309 | 0.0574 | 0.1321 | 0.2476            |
 | v_cosine   | 0.0003 | 0.0038 | 0.0148 | 0.0302 | 0.0569 | 0.1322 | 0.2476            |
 <!-- results:end -->

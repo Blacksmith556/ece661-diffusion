@@ -6,3 +6,272 @@ State:    pending
 Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
 Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
 2026-11-09T21:24:01Z v_linear START europe-west4-a Reserves $12.15 has $88.16 left after this, of $150. 
+2026-11-09T21:33:28Z [v_linear] session df134cca326cc759 state=failed while waiting: df134cca326cc759 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:32
+2026-11-09T21:33:28Z [v_linear] session df134cca326cc759 never became reachable
+{
+  "id": "df134cca326cc759",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T21:33:49Z v_linear df134cca326cc759 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:32
+2026-11-09T21:33:50Z [v_linear] reserving flex-start v6e-1 for 9h in us-east5-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T21:33:51Z [v_linear] zone us-east5-a: 
+2026-11-09T21:33:51Z [v_linear] reserving flex-start v6e-1 for 9h in us-east5-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T21:33:52Z [v_linear] zone us-east5-b: 
+2026-11-09T21:33:52Z [v_linear] reserving flex-start v6e-1 for 9h in us-central1-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T21:33:52Z [v_linear] zone us-central1-b: 
+2026-11-09T21:33:52Z [v_linear] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $76.01 left after this, of $150.
+Id:       161990cc84c78a6d
+Name:     ece661-grp-20d1-21cbc1642901-ee9b83
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T21:34:55Z v_linear START southamerica-west1-a Reserves $12.15 has $76.01 left after this, of $150. 
+2026-11-09T21:44:18Z [v_linear] session 161990cc84c78a6d state=failed while waiting: 161990cc84c78a6d ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:43
+2026-11-09T21:44:18Z [v_linear] session 161990cc84c78a6d never became reachable
+{
+  "id": "161990cc84c78a6d",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T21:44:39Z v_linear 161990cc84c78a6d ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T06:43
+2026-11-09T21:44:40Z [v_linear] no flex capacity in any zone (waiting 0 min so far); retry in 10 min
+2026-11-09T21:54:40Z [v_linear] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $76.01 left after this, of $150.
+Id:       63e3b471e94ebc3a
+Name:     ece661-grp-20d1-21cbc1642901-55648b
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T21:55:42Z v_linear START europe-west4-a Reserves $12.15 has $76.01 left after this, of $150. 
+2026-11-09T22:05:09Z [v_linear] session 63e3b471e94ebc3a state=failed while waiting: 63e3b471e94ebc3a ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:04
+2026-11-09T22:05:09Z [v_linear] session 63e3b471e94ebc3a never became reachable
+{
+  "id": "63e3b471e94ebc3a",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T22:05:30Z v_linear 63e3b471e94ebc3a ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:04
+2026-11-09T22:05:31Z [v_linear] reserving flex-start v6e-1 for 9h in us-east5-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:05:32Z [v_linear] zone us-east5-a: 
+2026-11-09T22:05:32Z [v_linear] reserving flex-start v6e-1 for 9h in us-east5-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:05:33Z [v_linear] zone us-east5-b: 
+2026-11-09T22:05:33Z [v_linear] reserving flex-start v6e-1 for 9h in us-central1-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:05:34Z [v_linear] zone us-central1-b: 
+2026-11-09T22:05:34Z [v_linear] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:05:35Z [v_linear] zone southamerica-west1-a: 
+2026-11-09T22:05:35Z [v_linear] no flex capacity in any zone (waiting 20 min so far); retry in 10 min
+2026-11-09T22:15:35Z [v_linear] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $75.98 left after this, of $150.
+Id:       bf8862482d7cbdf0
+Name:     ece661-grp-20d1-21cbc1642901-e46eca
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T22:16:37Z v_linear START europe-west4-a Reserves $12.15 has $75.98 left after this, of $150. 
+2026-11-09T22:25:59Z [v_linear] session bf8862482d7cbdf0 state=failed while waiting: bf8862482d7cbdf0 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:25
+2026-11-09T22:25:59Z [v_linear] session bf8862482d7cbdf0 never became reachable
+{
+  "id": "bf8862482d7cbdf0",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T22:26:20Z v_linear bf8862482d7cbdf0 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:25
+2026-11-09T22:26:21Z [v_linear] reserving flex-start v6e-1 for 9h in us-east5-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $88.16 left after this, of $150.
+Id:       279ec950396fa631
+Name:     ece661-grp-20d1-21cbc1642901-c9b200
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T22:27:22Z v_linear START us-east5-a Reserves $12.15 has $88.16 left after this, of $150. 
+2026-11-09T22:37:20Z [v_linear] session 279ec950396fa631 state=failed while waiting: 279ec950396fa631 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:36
+2026-11-09T22:37:20Z [v_linear] session 279ec950396fa631 never became reachable
+{
+  "id": "279ec950396fa631",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T22:37:41Z v_linear 279ec950396fa631 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:36
+2026-11-09T22:37:42Z [v_linear] reserving flex-start v6e-1 for 9h in us-east5-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:37:43Z [v_linear] zone us-east5-b: 
+2026-11-09T22:37:43Z [v_linear] reserving flex-start v6e-1 for 9h in us-central1-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:37:43Z [v_linear] zone us-central1-b: 
+2026-11-09T22:37:44Z [v_linear] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T22:37:44Z [v_linear] zone southamerica-west1-a: 
+2026-11-09T22:37:44Z [v_linear] no flex capacity in any zone (waiting 53 min so far); retry in 10 min
+2026-11-09T22:47:45Z [v_linear] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $76.00 left after this, of $150.
+Id:       f634dd2946a15d9c
+Name:     ece661-grp-20d1-21cbc1642901-f6df3a
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T22:48:46Z v_linear START europe-west4-a Reserves $12.15 has $76.00 left after this, of $150. 
+2026-11-09T22:58:09Z [v_linear] session f634dd2946a15d9c state=failed while waiting: f634dd2946a15d9c ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:57
+2026-11-09T22:58:09Z [v_linear] session f634dd2946a15d9c never became reachable
+{
+  "id": "f634dd2946a15d9c",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T22:58:30Z v_linear f634dd2946a15d9c ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T07:57
+2026-11-09T22:58:31Z [v_linear] reserving flex-start v6e-1 for 9h in us-east5-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $76.03 left after this, of $150.
+Id:       fbdf8eda509354d6
+Name:     ece661-grp-20d1-21cbc1642901-8f1734
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T22:59:32Z v_linear START us-east5-a Reserves $12.15 has $76.03 left after this, of $150. 
+2026-11-09T23:08:59Z [v_linear] session fbdf8eda509354d6 state=failed while waiting: fbdf8eda509354d6 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:08
+2026-11-09T23:08:59Z [v_linear] session fbdf8eda509354d6 never became reachable
+{
+  "id": "fbdf8eda509354d6",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T23:09:19Z v_linear fbdf8eda509354d6 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:08
+2026-11-09T23:09:21Z [v_linear] reserving flex-start v6e-1 for 9h in us-east5-b
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $76.00 left after this, of $150.
+Id:       010ceb9038a059b9
+Name:     ece661-grp-20d1-21cbc1642901-7c998c
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T23:10:23Z v_linear START us-east5-b Reserves $12.15 has $76.00 left after this, of $150. 
+2026-11-09T23:20:16Z [v_linear] session 010ceb9038a059b9 state=failed while waiting: 010ceb9038a059b9 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:19
+2026-11-09T23:20:16Z [v_linear] session 010ceb9038a059b9 never became reachable
+{
+  "id": "010ceb9038a059b9",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-09T23:20:37Z v_linear 010ceb9038a059b9 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:19
+2026-11-09T23:20:38Z [v_linear] reserving flex-start v6e-1 for 9h in us-central1-b
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T23:20:39Z [v_linear] zone us-central1-b: 
+2026-11-09T23:20:39Z [v_linear] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Not admitted:
+  you already have 2 open sessions (limit 2); stop one first
+2026-11-09T23:20:40Z [v_linear] zone southamerica-west1-a: 
+2026-11-09T23:20:40Z [v_linear] no flex capacity in any zone (waiting 96 min so far); retry in 10 min
+2026-11-09T23:30:38Z [v_linear] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $75.98 left after this, of $150.
+Id:       209f6009df694313
+Name:     ece661-grp-20d1-21cbc1642901-b49d63
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-09T23:31:40Z v_linear START europe-west4-a Reserves $12.15 has $75.98 left after this, of $150. 
+2026-11-09T23:38:52Z [v_linear] session 209f6009df694313 running, ssh ok (ece661-209f6009)
+synced
+launched
+2026-11-09T23:56:20Z [v_linear] setup+training chain launched on ece661-209f6009 (training resumes if latest.pt exists)
+2026-11-10T00:01:24Z [v_linear] RUNNING | step     100  loss 0.45522  lr 4.00e-06  1163.7 ms/step  elapsed 1.9 min
+2026-11-10T00:06:28Z [v_linear] RUNNING | step    1400  loss 0.16582  lr 5.60e-05  216.2 ms/step  elapsed 7.4 min
+2026-11-10T00:11:32Z [v_linear] RUNNING | step    2800  loss 0.15616  lr 1.12e-04  217.3 ms/step  elapsed 12.5 min
+2026-11-10T00:16:36Z [v_linear] RUNNING | step    4200  loss 0.15194  lr 1.68e-04  215.8 ms/step  elapsed 17.5 min
+2026-11-10T00:21:40Z [v_linear] RUNNING | step    5500  loss 0.15193  lr 2.00e-04  221.1 ms/step  elapsed 22.5 min
+2026-11-10T00:26:43Z [v_linear] RUNNING | step    6600  loss 0.14928  lr 2.00e-04  222.5 ms/step  elapsed 27.4 min
+2026-11-10T00:31:47Z [v_linear] RUNNING | step    8000  loss 0.14845  lr 2.00e-04  218.8 ms/step  elapsed 32.5 min
+2026-11-10T00:36:51Z [v_linear] RUNNING | step    9200  loss 0.14599  lr 2.00e-04  219.8 ms/step  elapsed 37.7 min
+2026-11-10T00:41:55Z [v_linear] RUNNING | step   10500  loss 0.14900  lr 2.00e-04  220.3 ms/step  elapsed 42.7 min
+2026-11-10T00:46:59Z [v_linear] RUNNING | step   11900  loss 0.14840  lr 2.00e-04  220.2 ms/step  elapsed 47.8 min
+2026-11-10T00:52:02Z [v_linear] RUNNING | step   13300  loss 0.14604  lr 2.00e-04  220.9 ms/step  elapsed 53.0 min
+2026-11-10T00:57:07Z [v_linear] RUNNING | step   14600  loss 0.14604  lr 2.00e-04  220.2 ms/step  elapsed 57.8 min
+2026-11-10T01:02:13Z [v_linear] RUNNING | step   15900  loss 0.14541  lr 2.00e-04  220.8 ms/step  elapsed 62.8 min
+2026-11-10T01:07:17Z [v_linear] RUNNING | step   16900  loss 0.14444  lr 2.00e-04  221.8 ms/step  elapsed 68.1 min
+2026-11-10T01:12:22Z [v_linear] RUNNING | step   18300  loss 0.14654  lr 2.00e-04  223.2 ms/step  elapsed 73.3 min
+2026-11-10T01:17:26Z [v_linear] RUNNING | step   19600  loss 0.14606  lr 2.00e-04  222.2 ms/step  elapsed 78.1 min
+2026-11-10T01:22:30Z [v_linear] RUNNING | step   20900  loss 0.14457  lr 2.00e-04  225.7 ms/step  elapsed 83.4 min
+2026-11-10T01:27:34Z [v_linear] RUNNING | step   22200  loss 0.14579  lr 2.00e-04  222.6 ms/step  elapsed 88.3 min
+2026-11-10T01:32:39Z [v_linear] RUNNING | step   23600  loss 0.14368  lr 2.00e-04  222.5 ms/step  elapsed 93.5 min
+2026-11-10T01:37:43Z [v_linear] RUNNING | step   24900  loss 0.14314  lr 2.00e-04  223.5 ms/step  elapsed 98.3 min
+2026-11-10T01:42:47Z [v_linear] RUNNING | step   26200  loss 0.14431  lr 2.00e-04  222.7 ms/step  elapsed 103.4 min
+2026-11-10T01:47:51Z [v_linear] RUNNING | step   27600  loss 0.14401  lr 2.00e-04  223.3 ms/step  elapsed 108.6 min
+2026-11-10T01:52:55Z [v_linear] RUNNING | step   29000  loss 0.14435  lr 2.00e-04  222.7 ms/step  elapsed 113.8 min
+2026-11-10T01:57:59Z [v_linear] RUNNING | step   30200  loss 0.14572  lr 2.00e-04  225.1 ms/step  elapsed 118.6 min
+2026-11-10T02:03:03Z [v_linear] RUNNING | step   31600  loss 0.14300  lr 2.00e-04  224.8 ms/step  elapsed 123.8 min
+2026-11-10T02:08:08Z [v_linear] RUNNING | step   32900  loss 0.14318  lr 2.00e-04  225.0 ms/step  elapsed 128.7 min
+2026-11-10T02:13:12Z [v_linear] RUNNING | step   34300  loss 0.14478  lr 2.00e-04  226.8 ms/step  elapsed 134.0 min
+2026-11-10T02:18:16Z [v_linear] RUNNING | step   35600  loss 0.14375  lr 2.00e-04  226.2 ms/step  elapsed 139.2 min
+2026-11-10T02:23:20Z [v_linear] RUNNING | step   36900  loss 0.14377  lr 2.00e-04  225.0 ms/step  elapsed 144.0 min
+2026-11-10T02:28:24Z [v_linear] RUNNING | step   38300  loss 0.14558  lr 2.00e-04  224.4 ms/step  elapsed 149.3 min
+2026-11-10T02:33:30Z [v_linear] RUNNING | step   39600  loss 0.14442  lr 2.00e-04  224.2 ms/step  elapsed 154.1 min
+2026-11-10T02:38:35Z [v_linear] RUNNING | step   40900  loss 0.14483  lr 2.00e-04  223.3 ms/step  elapsed 159.5 min
+2026-11-10T02:43:40Z [v_linear] RUNNING | step   42200  loss 0.14553  lr 2.00e-04  223.9 ms/step  elapsed 164.3 min
+2026-11-10T02:48:44Z [v_linear] RUNNING | step   43600  loss 0.14380  lr 2.00e-04  223.6 ms/step  elapsed 169.5 min
+2026-11-10T02:53:48Z [v_linear] RUNNING | step   44900  loss 0.14418  lr 2.00e-04  224.5 ms/step  elapsed 174.4 min
+2026-11-10T02:58:52Z [v_linear] RUNNING | step   46200  loss 0.14356  lr 2.00e-04  223.8 ms/step  elapsed 179.5 min
+2026-11-10T03:03:55Z [v_linear] RUNNING | step   47600  loss 0.14372  lr 2.00e-04  223.6 ms/step  elapsed 184.7 min
+2026-11-10T03:08:59Z [v_linear] RUNNING | step   48900  loss 0.14327  lr 2.00e-04  224.1 ms/step  elapsed 189.6 min
+2026-11-10T03:14:03Z [v_linear] RUNNING | step   50200  loss 0.14279  lr 2.00e-04  225.8 ms/step  elapsed 194.7 min
+2026-11-10T03:19:07Z [v_linear] RUNNING | step   51600  loss 0.14401  lr 2.00e-04  226.0 ms/step  elapsed 199.9 min
+2026-11-10T03:24:10Z [v_linear] RUNNING | step   52900  loss 0.14232  lr 2.00e-04  225.0 ms/step  elapsed 204.8 min
+2026-11-10T03:29:14Z [v_linear] RUNNING | step   54300  loss 0.14400  lr 2.00e-04  225.5 ms/step  elapsed 210.1 min
+2026-11-10T03:34:19Z [v_linear] RUNNING | step   55600  loss 0.14369  lr 2.00e-04  225.1 ms/step  elapsed 215.2 min
+2026-11-10T03:39:23Z [v_linear] RUNNING | step   56900  loss 0.14275  lr 2.00e-04  225.5 ms/step  elapsed 220.1 min
+2026-11-10T03:44:28Z [v_linear] RUNNING | step   58300  loss 0.14383  lr 2.00e-04  225.9 ms/step  elapsed 225.4 min
+2026-11-10T03:49:32Z [v_linear] RUNNING | step   59600  loss 0.14201  lr 2.00e-04  226.3 ms/step  elapsed 230.3 min
+2026-11-10T03:54:36Z [v_linear] RUNNING | step   60800  loss 0.14313  lr 2.00e-04  225.8 ms/step  elapsed 235.3 min
+2026-11-10T03:59:39Z [v_linear] RUNNING | step   62200  loss 0.14181  lr 2.00e-04  224.9 ms/step  elapsed 240.6 min
+2026-11-10T04:04:43Z [v_linear] RUNNING | step   63500  loss 0.14284  lr 2.00e-04  225.8 ms/step  elapsed 245.5 min
+2026-11-10T04:09:47Z [v_linear] RUNNING | step   64900  loss 0.14164  lr 2.00e-04  226.1 ms/step  elapsed 250.7 min
+2026-11-10T04:14:51Z [v_linear] RUNNING | step   66100  loss 0.14262  lr 2.00e-04  224.2 ms/step  elapsed 255.5 min
+2026-11-10T04:19:55Z [v_linear] RUNNING | step   67500  loss 0.14186  lr 2.00e-04  224.4 ms/step  elapsed 260.7 min
+2026-11-10T04:24:58Z [v_linear] RUNNING | step   68900  loss 0.14263  lr 2.00e-04  223.9 ms/step  elapsed 265.9 min
+2026-11-10T04:30:01Z [v_linear] RUNNING | step   70100  loss 0.14418  lr 2.00e-04  375.4 ms/step  elapsed 270.7 min
+2026-11-10T04:35:05Z [v_linear] RUNNING | step   71500  loss 0.14246  lr 2.00e-04  225.3 ms/step  elapsed 275.9 min
+2026-11-10T04:40:10Z [v_linear] RUNNING | step   72800  loss 0.14313  lr 2.00e-04  225.7 ms/step  elapsed 280.8 min
+2026-11-10T04:45:14Z [v_linear] RUNNING | step   74200  loss 0.14306  lr 2.00e-04  226.3 ms/step  elapsed 286.1 min
+2026-11-10T04:50:18Z [v_linear] RUNNING | step   75500  loss 0.14163  lr 2.00e-04  222.6 ms/step  elapsed 291.2 min
+2026-11-10T04:55:21Z [v_linear] RUNNING | step   76800  loss 0.14232  lr 2.00e-04  226.4 ms/step  elapsed 296.2 min
+2026-11-10T05:00:25Z [v_linear] RUNNING | step   78100  loss 0.14323  lr 2.00e-04  234.4 ms/step  elapsed 301.1 min
+2026-11-10T05:05:29Z [v_linear] RUNNING | step   79500  loss 0.14351  lr 2.00e-04  226.8 ms/step  elapsed 306.4 min
+2026-11-10T05:10:32Z [v_linear] RUNNING | step   80700  loss 0.14278  lr 2.00e-04  221.0 ms/step  elapsed 311.3 min
+2026-11-10T05:15:36Z [v_linear] RUNNING | step   82000  loss 0.14161  lr 2.00e-04  224.7 ms/step  elapsed 316.2 min
+2026-11-10T05:20:40Z [v_linear] RUNNING | step   83400  loss 0.14308  lr 2.00e-04  225.8 ms/step  elapsed 321.5 min
+2026-11-10T05:25:45Z [v_linear] RUNNING | step   84700  loss 0.14153  lr 2.00e-04  226.1 ms/step  elapsed 326.4 min
+2026-11-10T05:30:48Z [v_linear] RUNNING | step   86000  loss 0.14364  lr 2.00e-04  224.7 ms/step  elapsed 331.5 min
+2026-11-10T05:35:52Z [v_linear] RUNNING | step   87400  loss 0.14283  lr 2.00e-04  225.5 ms/step  elapsed 336.7 min
+2026-11-10T05:40:56Z [v_linear] RUNNING | step   88700  loss 0.14189  lr 2.00e-04  226.4 ms/step  elapsed 341.6 min
+2026-11-10T05:45:59Z [v_linear] RUNNING | [train] saved checkpoint at step 90000
+2026-11-10T05:51:02Z [v_linear] RUNNING | step   91300  loss 0.14271  lr 2.00e-04  223.7 ms/step  elapsed 351.7 min
+2026-11-10T05:56:06Z [v_linear] RUNNING | step   92700  loss 0.14148  lr 2.00e-04  224.5 ms/step  elapsed 356.9 min
+2026-11-10T06:01:10Z [v_linear] RUNNING | step   94000  loss 0.14191  lr 2.00e-04  224.3 ms/step  elapsed 361.8 min
+2026-11-10T06:06:14Z [v_linear] RUNNING | step   95300  loss 0.14254  lr 2.00e-04  221.2 ms/step  elapsed 366.8 min
+2026-11-10T06:11:18Z [v_linear] RUNNING | step   96700  loss 0.14327  lr 2.00e-04  221.6 ms/step  elapsed 372.0 min
+2026-11-10T06:16:22Z [v_linear] RUNNING | step   98100  loss 0.14153  lr 2.00e-04  222.6 ms/step  elapsed 377.2 min
+2026-11-10T06:21:25Z [v_linear] RUNNING | step   99500  loss 0.14098  lr 2.00e-04  219.5 ms/step  elapsed 382.3 min
+2026-11-10T06:26:29Z [v_linear] DONE | == 2026-11-10T06:23:45Z exit status DONE ==
+2026-11-10T06:26:29Z [v_linear] training DONE
+{
+  "id": "209f6009df694313",
+  "name": "ece661-grp-20d1-21cbc1642901-b49d63",
+  "state": "deleting",
+  "detail": "Deletion requested, awaiting provider confirmation."
+}
+2026-11-10T06:27:36Z v_linear 209f6009df694313 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       6.8     9.20  2026-11-10T08:40
