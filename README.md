@@ -74,6 +74,14 @@ python scripts/bucket.py ls kuo/ece661-diffusion/   # bucket access from the lap
 python eval/fid_is.py  --ckpt checkpoints/eps_cosine/latest.pt --steps 10,20,50,100 --n 10000 --out docs/results/fid_eps_cosine.json
 python eval/drift.py   --ckpt checkpoints/eps_cosine/latest.pt --n 512 --out docs/results/drift_eps_cosine.json
 python eval/x0_error.py --ckpt checkpoints/eps_cosine/latest.pt --n 2000 --out docs/results/x0err_eps_cosine.json
+
+# sampling-only ablation of the DDIM timestep grid (trailing spacing; linspace from t=980) on existing checkpoints
+bash scripts/ablation_spacing.sh eps_cosine v_cosine   # -> docs/results/ablation_<name>_{trailing,t980}.json
+
+# Phase 4: ResNet-20 classifier (local GPU, ~91% test acc), then the CFG guidance sweep at DDIM-50
+python eval/train_classifier.py --epochs 30 --out checkpoints/resnet20.pt
+python eval/cfg_sweep.py --ckpt checkpoints/cfg_eps_cosine/latest.pt --clf checkpoints/resnet20.pt --scales 0,0.5,1,2,3,5 --steps 50 --n 10000 --out docs/results/cfg_sweep.json
+python scripts/results_tables.py && python scripts/plot_results.py   # README tables + docs/figs/summary/*.png
 ```
 
 Run notes: `eps_cosine` (first model) resumed from the 2k-step pilot checkpoint of the identical config instead of
