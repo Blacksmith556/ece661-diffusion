@@ -42,7 +42,8 @@ def to_uint8(x):
 
 
 @torch.no_grad()
-def generate_uint8(ckpt, n, steps, batch=250, seed=0, device="cuda", sampler="ddim", guidance=None, classes=None):
+def generate_uint8(ckpt, n, steps, batch=250, seed=0, device="cuda", sampler="ddim", guidance=None, classes=None,
+                   spacing="linspace", t_start=None):
     """Returns uint8 [n,3,32,32]. Noise comes from a CPU generator seeded with `seed`, so the same seed gives
     the same starting noise regardless of device or step count."""
     model, cfg, sched = load_ema_model(ckpt, device)
@@ -58,7 +59,8 @@ def generate_uint8(ckpt, n, steps, batch=250, seed=0, device="cuda", sampler="dd
                 y = torch.randint(0, num_classes, (b,), generator=gen).to(device)
             else:
                 y = torch.tensor([classes[(i + j) % len(classes)] for j in range(b)], device=device)
-        x = sample_images(model, cfg, sched, xT, sampler=sampler, steps=steps, y=y, guidance=guidance, generator=gen)
+        x = sample_images(model, cfg, sched, xT, sampler=sampler, steps=steps, y=y, guidance=guidance, generator=gen,
+                          spacing=spacing, t_start=t_start)
         out.append(to_uint8(x))
     return torch.cat(out)[:n]
 
@@ -85,6 +87,9 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--guidance", type=float, default=None, help="CFG scale (conditional ckpt only)")
+    ap.add_argument("--spacing", default="linspace", choices=["linspace", "trailing"],
+                    help="DDIM timestep grid (sampling-only ablation; study results use linspace)")
+    ap.add_argument("--t_start", type=int, default=None, help="first timestep for linspace spacing (default T-1)")
     ap.add_argument("--out", required=True, help="json file; existing entries for other step counts are kept")
     ap.add_argument("--save_samples", default=None, help="dir to also save samples as <steps>.npz (uint8)")
     args = ap.parse_args()
@@ -97,12 +102,14 @@ def main():
         with open(args.out) as f:
             res = json.load(f)
     res.update({"name": cfg["name"], "target": cfg["target"], "schedule": cfg["schedule"], "ckpt_step": ckpt_step,
-                "n": args.n, "seed": args.seed, "guidance": args.guidance, "fid_reference": "cifar10-train (50k)"})
+                "n": args.n, "seed": args.seed, "guidance": args.guidance, "fid_reference": "cifar10-train (50k)",
+                "spacing": args.spacing, "t_start": args.t_start})
     res["metric"] = f"FID-{args.n//1000}k vs cifar10-train (50k); IS 10 splits"
     res.setdefault("ddim", {})
     for s in [int(v) for v in args.steps.split(",")]:
         t0 = time.time()
-        x = generate_uint8(args.ckpt, args.n, s, args.batch, args.seed, args.device, guidance=args.guidance)
+        x = generate_uint8(args.ckpt, args.n, s, args.batch, args.seed, args.device, guidance=args.guidance,
+                           spacing=args.spacing, t_start=args.t_start)
         t_gen = time.time() - t0
         if args.save_samples:
             import numpy as np

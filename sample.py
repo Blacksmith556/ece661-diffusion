@@ -26,7 +26,8 @@ def load_ema_model(ckpt_path: str, device="cpu", raw=False):
 
 
 @torch.no_grad()
-def sample_images(model, cfg, sched, xT, sampler="ddim", steps=50, eta=0.0, y=None, guidance=None, generator=None):
+def sample_images(model, cfg, sched, xT, sampler="ddim", steps=50, eta=0.0, y=None, guidance=None, generator=None,
+                  spacing="linspace", t_start=None):
     """xT: initial noise [B,3,H,W] on the model device. Returns images in [-1, 1]."""
     target = cfg["target"]
     net = model
@@ -35,7 +36,8 @@ def sample_images(model, cfg, sched, xT, sampler="ddim", steps=50, eta=0.0, y=No
             raise ValueError("guidance needs labels")
         net = cfg_wrap(model, guidance)
     if sampler == "ddim":
-        x = ddim_sample(net, sched, target, xT, steps=steps, eta=eta, clip_x0=True, y=y, generator=generator)
+        x = ddim_sample(net, sched, target, xT, steps=steps, eta=eta, clip_x0=True, y=y, generator=generator,
+                        spacing=spacing, t_start=t_start)
     elif sampler == "ddpm":
         x = ddpm_sample(net, sched, target, xT, clip_x0=True, y=y, generator=generator)
     else:

@@ -9,9 +9,22 @@ import torch
 from .targets import to_x0_eps
 
 
-def ddim_timesteps(T: int, steps: int):
-    """`steps` descending integer timesteps from T-1 down to 0 (inclusive), evenly spaced."""
-    ts = torch.linspace(T - 1, 0, steps).round().long().tolist()
+def ddim_timesteps(T: int, steps: int, spacing: str = "linspace", t_start: int = None):
+    """`steps` descending integer timesteps.
+    spacing="linspace" (default, used for every study result): round(linspace(t_start, 0, steps)) with t_start = T-1,
+        so both endpoints t=T-1 and t=0 are always visited.
+    spacing="trailing" (Lin et al. 2024): round(arange(T, 0, -T/steps)) - 1, e.g. 999, 899, ..., 99 for 10 steps;
+        t=0 is never visited (t_start must be None).
+    t_start lowers the first timestep of the linspace rule (sampling-only ablation, e.g. 980 instead of 999)."""
+    if spacing == "linspace":
+        first = T - 1 if t_start is None else int(t_start)
+        ts = torch.linspace(first, 0, steps).round().long().tolist()
+    elif spacing == "trailing":
+        if t_start is not None:
+            raise ValueError("t_start only applies to spacing='linspace'")
+        ts = (torch.arange(T, 0, -T / steps).round().long() - 1).tolist()[:steps]
+    else:
+        raise ValueError(f"unknown spacing {spacing!r}; use 'linspace' or 'trailing'")
     assert len(set(ts)) == steps, "steps must be <= T"
     return ts
 
@@ -34,13 +47,14 @@ def predict_x0_eps(model, sched, target, xt, t, y=None, clip_x0=True):
 
 @torch.no_grad()
 def ddim_sample(model, sched, target, xT, steps=50, eta=0.0, clip_x0=True, y=None, generator=None,
-                return_trajectory=False):
-    """DDIM (Song et al. 2021) with `steps` evenly spaced timesteps; eta=0 is deterministic."""
+                return_trajectory=False, spacing="linspace", t_start=None):
+    """DDIM (Song et al. 2021) with `steps` evenly spaced timesteps; eta=0 is deterministic.
+    spacing / t_start select the timestep grid (see ddim_timesteps); the defaults are what every study result uses."""
     x = xT
     B = x.shape[0]
     ab_all = sched.alphas_cumprod.to(device=x.device, dtype=x.dtype)
     one = torch.ones((), dtype=x.dtype, device=x.device)
-    ts = ddim_timesteps(sched.T, steps)
+    ts = ddim_timesteps(sched.T, steps, spacing, t_start)
     traj = []
     for i, t in enumerate(ts):
         tt = torch.full((B,), t, dtype=torch.long, device=x.device)

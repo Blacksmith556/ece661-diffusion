@@ -38,3 +38,19 @@ def test_sample_images_shapes_and_range(tmp_path):
         x = sample_images(model, cfg, sched, xT, sampler=sampler, steps=steps)
         assert x.shape == (4, 3, 8, 8)
         assert x.min() >= -1.0 and x.max() <= 1.0
+
+
+def test_sample_images_forwards_spacing_and_t_start(tmp_path, monkeypatch):
+    import sample as S
+    p, _ = _fake_ckpt(tmp_path)
+    model, cfg, sched = load_ema_model(p, "cpu")
+    seen = {}
+
+    def fake_ddim(net, sched, target, xT, **kw):
+        seen.update(kw); return xT
+    monkeypatch.setattr(S, "ddim_sample", fake_ddim)
+    xT = torch.randn(2, 3, 8, 8)
+    sample_images(model, cfg, sched, xT, sampler="ddim", steps=10, spacing="trailing", t_start=None)
+    assert seen["spacing"] == "trailing" and seen["t_start"] is None
+    sample_images(model, cfg, sched, xT, sampler="ddim", steps=10, t_start=980)
+    assert seen["spacing"] == "linspace" and seen["t_start"] == 980

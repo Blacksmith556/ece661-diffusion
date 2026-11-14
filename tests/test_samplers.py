@@ -101,3 +101,48 @@ def test_samplers_run_with_schedule_on_gpu():
     b = ddpm_sample(model, s, "eps", xT.clone(), generator=g)
     assert a.device.type == "cuda" and b.device.type == "cuda"
     assert torch.allclose(a, x0, atol=1e-3)
+
+
+# --- timestep spacing ablation (sampling-only): linspace (default), trailing, and a lower start timestep ---
+
+def test_ddim_timesteps_linspace_includes_both_endpoints():
+    assert ddim_timesteps(1000, 10) == [999, 888, 777, 666, 555, 444, 333, 222, 111, 0]
+    assert ddim_timesteps(1000, 10, spacing="linspace") == ddim_timesteps(1000, 10)
+
+
+def test_ddim_timesteps_trailing_never_visits_t0():
+    # Lin et al. 2024 "trailing": round(arange(T, 0, -T/steps)) - 1
+    assert ddim_timesteps(1000, 10, spacing="trailing") == [999, 899, 799, 699, 599, 499, 399, 299, 199, 99]
+    assert ddim_timesteps(1000, 20, spacing="trailing")[-1] == 49
+
+
+def test_ddim_timesteps_t_start_lowers_first_timestep():
+    ts = ddim_timesteps(1000, 10, t_start=980)
+    assert ts[0] == 980 and ts[-1] == 0 and len(ts) == 10
+    assert ts == [round(v) for v in torch.linspace(980, 0, 10).tolist()]
+
+
+def test_ddim_timesteps_rejects_unknown_spacing():
+    with pytest.raises(ValueError):
+        ddim_timesteps(1000, 10, spacing="leading")
+
+
+class Recorder(torch.nn.Module):
+    """Returns zeros (eps target) and records the timesteps it was called with."""
+
+    def __init__(self):
+        super().__init__()
+        self.calls = []
+
+    def forward(self, xt, t, y=None):
+        self.calls.append(int(t[0]))
+        return torch.zeros_like(xt)
+
+
+def test_ddim_sample_uses_requested_spacing_and_start():
+    s = make_schedule("cosine")
+    xT = torch.randn(1, 3, 8, 8, generator=torch.Generator().manual_seed(0))
+    m = Recorder(); ddim_sample(m, s, "eps", xT, steps=10, spacing="trailing")
+    assert m.calls == ddim_timesteps(1000, 10, spacing="trailing")
+    m = Recorder(); ddim_sample(m, s, "eps", xT, steps=10, t_start=980)
+    assert m.calls[0] == 980 and m.calls[-1] == 0

@@ -36,3 +36,17 @@ def test_uint8_dataset_items_are_chw_uint8(tmp_path):
     assert len(ds) == 5
     item = ds[2]
     assert item.dtype == torch.uint8 and item.shape == (3, 32, 32) and torch.equal(item, x[2])
+
+
+def test_generate_uint8_forwards_spacing_and_t_start(tmp_path, monkeypatch):
+    import eval.fid_is as F
+    p = _tiny_ckpt(tmp_path)
+    seen = {}
+
+    def fake_sample_images(model, cfg, sched, xT, **kw):
+        seen.update(kw); return xT.clamp(-1, 1)
+    monkeypatch.setattr(F, "sample_images", fake_sample_images)
+    generate_uint8(p, n=4, steps=4, batch=4, seed=0, device="cpu", spacing="trailing", t_start=None)
+    assert seen["spacing"] == "trailing" and seen["t_start"] is None
+    generate_uint8(p, n=4, steps=4, batch=4, seed=0, device="cpu", t_start=980)
+    assert seen["spacing"] == "linspace" and seen["t_start"] == 980
