@@ -59,6 +59,34 @@ def render():
                 row.append(s)
             rows.append(row)
         parts.append(table(["model"] + [f"t={t}" for t in ts], rows))
+    abl = {}
+    for f in glob.glob(os.path.join(ROOT, "docs", "results", "ablation_*.json")):
+        d = json.load(open(f)); abl.setdefault(d["name"], {})[os.path.basename(f).rsplit("_", 1)[1][:-5]] = d
+    base = {d["name"]: d for d in load("fid")}
+    if abl:
+        n = next(iter(next(iter(abl.values())).values()))["n"]
+        parts.append(f"\n**Sampling-only ablation of the DDIM timestep grid** (same checkpoints and noise, FID-{n//1000}k / IS): "
+                     "(a) linspace incl. t=999 = study setting; (b) trailing spacing (999, 899, ..., 99 for 10 steps, never t=0); "
+                     "(c) linspace starting at t=980.\n")
+        rows = []
+        for name in [m for m in ORDER if m in abl]:
+            for key, label in (("base", "(a) linspace, t_start=999"), ("trailing", "(b) trailing"),
+                               ("t980", "(c) linspace, t_start=980")):
+                d = base.get(name) if key == "base" else abl[name].get(key)
+                if d is None:
+                    continue
+                rows.append([name, label] + [f"{d['ddim'][k]['fid']:.2f} / {d['ddim'][k]['is_mean']:.2f}"
+                                             if k in d["ddim"] else "-" for k in ("10", "20")])
+        parts.append(table(["model", "timestep grid", "DDIM-10 FID / IS", "DDIM-20 FID / IS"], rows))
+    cfgp = os.path.join(ROOT, "docs", "results", "cfg_sweep.json")
+    if os.path.exists(cfgp):
+        d = json.load(open(cfgp))
+        parts.append(f"\n**CFG guidance sweep** ({d['name']}, DDIM-{d['steps']}, {d['n']//1000}k samples with balanced labels, "
+                     f"guidance constant across timesteps; classifier = ResNet-20, CIFAR-10 test accuracy "
+                     f"{d.get('classifier_test_acc') or float('nan'):.3f}).\n")
+        parts.append(table(["scale w", f"FID-{d['n']//1000}k", "IS", "classifier accuracy"],
+                           [[f"{r['scale']:g}", f"{r['fid']:.2f}", f"{r['is_mean']:.2f}", f"{r['accuracy']:.3f}"]
+                            for r in d["scales"]]))
     return "\n".join(parts) + "\n"
 
 
