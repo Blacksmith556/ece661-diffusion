@@ -123,6 +123,7 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 | eps_cosine | 47.71           | 25.69           | 17.19           | 14.88            | 7.18       | 7.83       | 8.20       | 8.28        |
 | x0_linear  | 55.16           | 44.43           | 37.82           | 36.16            | 6.15       | 6.46       | 6.50       | 6.55        |
 | x0_cosine  | 43.38           | 31.32           | 26.28           | 25.16            | 6.48       | 7.01       | 7.15       | 7.15        |
+| v_linear   | 32.91           | 25.20           | 21.61           | 19.86            | 7.01       | 7.29       | 7.37       | 7.42        |
 | v_cosine   | 25.58           | 16.47           | 12.96           | 11.85            | 7.28       | 7.68       | 7.90       | 7.99        |
 
 **Trajectory drift** vs DDIM-1000 from the same noise (512 images, seed 0): mean per-image MSE in [-1,1] pixel space / mean LPIPS (AlexNet).
@@ -133,6 +134,7 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 | eps_cosine | 0.0824      | 0.0329      | 0.0060      | 0.0013       | 0.0703        | 0.0298        | 0.0064        | 0.0017         |
 | x0_linear  | 0.0156      | 0.0044      | 0.0008      | 0.0002       | 0.0322        | 0.0093        | 0.0018        | 0.0005         |
 | x0_cosine  | 0.0631      | 0.0213      | 0.0041      | 0.0010       | 0.0544        | 0.0174        | 0.0037        | 0.0010         |
+| v_linear   | 0.0185      | 0.0053      | 0.0010      | 0.0002       | 0.0331        | 0.0101        | 0.0019        | 0.0005         |
 | v_cosine   | 0.0678      | 0.0237      | 0.0044      | 0.0011       | 0.0564        | 0.0188        | 0.0038        | 0.0012         |
 
 **Per-timestep x0 error** on 2000 CIFAR-10 test images (seed 0): MSE of the model's x0 estimate after clipping to [-1,1]; unclipped value in brackets where it differs by >1%.
@@ -143,6 +145,7 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 | eps_cosine | 0.0003 | 0.0038 | 0.0147 | 0.0300 | 0.0569 | 0.1333 | 1.2436 (1.83e+04) |
 | x0_linear  | 0.0010 | 0.0098 | 0.0381 | 0.0887 | 0.1779 | 0.2414 | 0.2461            |
 | x0_cosine  | 0.0005 | 0.0042 | 0.0154 | 0.0309 | 0.0574 | 0.1321 | 0.2476            |
+| v_linear   | 0.0007 | 0.0093 | 0.0375 | 0.0886 | 0.1779 | 0.2414 | 0.2462            |
 | v_cosine   | 0.0003 | 0.0038 | 0.0148 | 0.0302 | 0.0569 | 0.1322 | 0.2476            |
 <!-- results:end -->
 
