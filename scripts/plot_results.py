@@ -1,6 +1,7 @@
 """Summary plots across models from docs/results/*.json -> docs/figs/summary/{fid_vs_steps,drift,x0err}.png
     python scripts/plot_results.py
-Encoding: colour = prediction target (eps blue, x0 orange, v aqua), line style = schedule (linear solid, cosine dashed).
+Encoding: colour = prediction target (eps blue, x0 orange, v aqua), line style = schedule (linear solid, cosine dashed;
+eps_cosine_vweight dash-dot, cfg_eps_cosine dotted).
 """
 import glob, json, os
 import matplotlib
@@ -9,9 +10,15 @@ import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "figs", "summary")
-ORDER = ["eps_linear", "eps_cosine", "x0_linear", "x0_cosine", "v_linear", "v_cosine"]
+ORDER = ["eps_linear", "eps_cosine", "x0_linear", "x0_cosine", "v_linear", "v_cosine", "eps_cosine_vweight", "cfg_eps_cosine"]
 COLOR = {"eps": "#2a78d6", "x0": "#eb6834", "v": "#1baf7a"}
 STYLE = {"linear": "-", "cosine": "--"}
+# the two extra eps/cosine runs share eps_cosine's colour and get their own line style
+STYLE_BY_NAME = {"eps_cosine_vweight": "-.", "cfg_eps_cosine": ":"}
+
+
+def ls(d):
+    return STYLE_BY_NAME.get(d["name"], STYLE[d["schedule"]])
 GRID, AXIS, INK = "#e1e0d9", "#c3c2b7", "#4a4a47"
 
 
@@ -31,7 +38,7 @@ def style(ax, xlabel, ylabel, title):
 
 
 def line(ax, d, xs, ys):
-    ax.plot(xs, ys, STYLE[d["schedule"]], color=COLOR[d["target"]], linewidth=1.8, marker="o", markersize=5,
+    ax.plot(xs, ys, ls(d), color=COLOR[d["target"]], linewidth=1.8, marker="o", markersize=5,
             markerfacecolor="white", markeredgewidth=1.5, label=d["name"])
 
 
@@ -68,9 +75,9 @@ def main():
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))
         for d in x0:
             ts = [r["t"] for r in d["curve"]]
-            axes[0].plot(ts, [r["mse_clipped"] for r in d["curve"]], STYLE[d["schedule"]], color=COLOR[d["target"]],
+            axes[0].plot(ts, [r["mse_clipped"] for r in d["curve"]], ls(d), color=COLOR[d["target"]],
                          linewidth=1.8, label=d["name"])
-            axes[1].plot(ts, [r["mse"] for r in d["curve"]], STYLE[d["schedule"]], color=COLOR[d["target"]], linewidth=1.8,
+            axes[1].plot(ts, [r["mse"] for r in d["curve"]], ls(d), color=COLOR[d["target"]], linewidth=1.8,
                          label=d["name"])
         style(axes[0], "timestep t", "MSE of clipped x0 estimate", f"x0 error per timestep, clipped ({x0[0]['n']} test images)")
         style(axes[1], "timestep t", "MSE of raw x0 estimate (log)", "x0 error per timestep, raw")

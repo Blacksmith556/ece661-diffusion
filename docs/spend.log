@@ -53,3 +53,4 @@
 2026-11-14T02:00:27Z cfg_eps_cosine 8e25a15e65afa188 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       6.8    18.26  2026-11-14T03:14
 2026-11-18T16:59:15Z eps_cosine_vweight START europe-west4-a flex-start Reserves $12.15 has $57.76 left after this, of $150. 
 2026-11-18T17:09:27Z eps_cosine_vweight 97ca355a715cbb06 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:08
+2026-11-18T17:10:29Z eps_cosine_vweight START us-east5-a flex-start Reserves $12.15 has $57.76 left after this, of $150. 

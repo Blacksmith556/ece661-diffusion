@@ -38,7 +38,7 @@ Put the course key in `.env` (`ECE661_API_KEY=...`); `.env` is git-ignored and n
 | time embedding | sinusoidal(96) -> Linear -> SiLU -> Linear (384), added in every ResBlock |
 | T | 1000 |
 | schedules | linear beta 1e-4 -> 0.02; cosine (s = 0.008, beta clipped at 0.999) |
-| loss | plain MSE on the chosen target (eps / x0 / v), no reweighting |
+| loss | plain MSE on the chosen target (eps / x0 / v), no reweighting; the extra run `eps_cosine_vweight` sets `loss_weight: v_equivalent` (see below) |
 | optimizer | Adam, lr 2e-4, linear warmup 5000 steps, grad clip 1.0 |
 | batch | 128, random horizontal flip |
 | EMA | 0.9999 |
@@ -58,6 +58,8 @@ python sample.py --ckpt checkpoints/tiny_eps_cosine/latest.pt --all
 # study models: one command per model from the laptop (flex-start TPU session, auto-resume if it dies)
 RESUME_TEST=1 bash scripts/tpu_run_model.sh configs/eps_cosine.yaml 100000   # first model also runs the resume check
 bash scripts/tpu_run_model.sh configs/x0_cosine.yaml 100000                  # etc. for the other configs
+FLEX_WAIT_MAX=3600 bash scripts/tpu_run_model.sh configs/eps_cosine_vweight.yaml 100000 9   # exit 3 after 1 h without flex capacity
+ON_DEMAND=1 bash scripts/tpu_run_model.sh configs/eps_cosine_vweight.yaml 100000 8          # on-demand fallback (only with Kuo's OK)
 #   -> checkpoints in /mnt/group/kuo/ece661-diffusion/checkpoints/<name>/, logs in docs/tpu_logs/, spend in docs/spend.log
 
 # what the orchestrator does by hand, if needed
@@ -112,9 +114,22 @@ Deliverables in `docs/figs/eps_linear/` and `docs/figs/x0_linear/`.
 `v_linear` finished 2026-11-10 06:23 UTC: 100k steps from step 0, final loss 0.1415 (v target), 6.4 h of training on one flex v6e-1
 (flex capacity in europe-west4-a returned after ~2 h of retries; session total 6.8 h, $9.20). Deliverables in `docs/figs/v_linear/`.
 
-`cfg_eps_cosine` (CFG model, configs/cfg.yaml) found no flex capacity in any zone for 130 min on 2026-11-09 and was launched
-on an **on-demand** v6e-1 ($2.70/h) with Kuo's explicit OK on 2026-11-13 19:15 UTC (`ON_DEMAND=1 bash scripts/tpu_run_model.sh
-configs/cfg.yaml 100000 8`).
+`cfg_eps_cosine` (CFG model, configs/cfg.yaml: eps target, cosine schedule, 10 classes + null class, label dropout 0.1) found no
+flex capacity in any zone for 130 min on 2026-11-09 and was launched on an **on-demand** v6e-1 ($2.70/h) with Kuo's explicit OK on
+2026-11-13 19:15 UTC (`ON_DEMAND=1 bash scripts/tpu_run_model.sh configs/cfg.yaml 100000 8`). Finished 2026-11-14 01:58 UTC: 100k
+steps from step 0, final loss 0.0538 (eps target, conditional), 6.5 h of training at 0.224 s/step; session total 6.8 h, **$18.26**.
+Deliverables in `docs/figs/cfg_eps_cosine/` (unconditional-style grids with labels cycling 0..9, plus `latest_ddim50_w{0,2,5}.png`
+guidance grids, one row per class).
+
+`eps_cosine_vweight` (configs/eps_cosine_vweight.yaml, approved 2026-11-18): identical to `eps_cosine` except the loss. The per-sample
+eps MSE is weighted by `1/alpha_t^2 = 1/abar_t = 1 + 1/SNR_t`, which makes it exactly the v-target loss of the implied v-prediction
+(`||v - v_hat||^2 = ||eps - eps_hat||^2 / alpha_t^2`; equivalently `(1 + SNR_t) ||x0 - x0_hat||^2`). Note the request described the
+weight as "(1 + SNR_t) = 1/alpha_t^2"; those two are not equal (1 + SNR_t = 1/sigma_t^2 is the x0-space weight), so the implementation
+uses `1/alpha_t^2`, the one that equals the v loss, and `tests/test_train.py::test_v_equivalent_weighted_eps_loss_equals_v_loss` checks
+this on random inputs including t=999. Under the cosine schedule abar_999 = 2.4e-9, so the weight reaches 4e8 and the loss is dominated
+by the last ~10 timesteps (the same is true of the v loss, but the v network does not have to divide by alpha_t); a 600-step local GPU
+pilot was stable (loss 5.5e5 -> 6.9e4 during warmup, no NaN). The run separates "v-style loss weighting" from "v-parameterisation".
+Launched on flex 2026-11-18 16:58 UTC with a 1 h capacity limit before falling back to on-demand (Kuo's OK, 2026-11-18).
 
 ## Results so far
 
@@ -155,12 +170,46 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 | x0_cosine  | 0.0005 | 0.0042 | 0.0154 | 0.0309 | 0.0574 | 0.1321 | 0.2476            |
 | v_linear   | 0.0007 | 0.0093 | 0.0375 | 0.0886 | 0.1779 | 0.2414 | 0.2462            |
 | v_cosine   | 0.0003 | 0.0038 | 0.0148 | 0.0302 | 0.0569 | 0.1322 | 0.2476            |
+
+**Sampling-only ablation of the DDIM timestep grid** (same checkpoints and noise, FID-10k / IS): (a) linspace incl. t=999 = study setting; (b) trailing spacing (999, 899, ..., 99 for 10 steps, never t=0); (c) linspace starting at t=980.
+
+| model      | timestep grid             | DDIM-10 FID / IS | DDIM-20 FID / IS |
+|------------|---------------------------|------------------|------------------|
+| eps_cosine | (a) linspace, t_start=999 | 47.71 / 7.18     | 25.69 / 7.83     |
+| eps_cosine | (b) trailing              | 43.07 / 7.33     | 25.69 / 7.83     |
+| eps_cosine | (c) linspace, t_start=980 | 16.96 / 7.91     | 13.66 / 8.13     |
+| v_cosine   | (a) linspace, t_start=999 | 25.58 / 7.28     | 16.47 / 7.68     |
+| v_cosine   | (b) trailing              | 24.52 / 7.40     | 17.32 / 7.65     |
+| v_cosine   | (c) linspace, t_start=980 | 22.62 / 7.48     | 15.89 / 7.69     |
+
+**CFG guidance sweep** (cfg_eps_cosine, DDIM-50, 10k samples with balanced labels, guidance constant across timesteps; classifier = ResNet-20, CIFAR-10 test accuracy 0.898).
+
+| scale w | FID-10k | IS   | classifier accuracy |
+|---------|---------|------|---------------------|
+| 0       | 14.68   | 8.39 | 0.799               |
+| 0.5     | 10.48   | 8.77 | 0.921               |
+| 1       | 10.10   | 8.94 | 0.960               |
+| 2       | 12.99   | 9.16 | 0.985               |
+| 3       | 17.24   | 9.18 | 0.991               |
+| 5       | 25.04   | 8.98 | 0.995               |
 <!-- results:end -->
 
 Reading the x0-error table: for the eps target the x0 estimate is x0 = (x_t - sqrt(1-abar_t) eps_hat) / sqrt(abar_t), so at
 t -> T (cosine abar_T ~ 0) a small eps error is amplified enormously (unclipped MSE 1.8e4 at t=999); clipping to [-1,1] bounds
 it but it stays far worse than the x0 and v targets, whose estimates are well-behaved at every t. This is the known
 instability of eps-prediction near t=T and the motivation for v-prediction.
+
+Reading the sampling-only ablation: for `eps_cosine` the study grid's first step at t=999 is the problem (the raw x0 estimate there is
+garbage and clipping only bounds it); starting the same linspace grid at t=980 instead takes DDIM-10 from 47.7 to 17.0 and DDIM-20 from
+25.7 to 13.7, better than the model's own DDIM-100 at the study setting (14.9). Trailing spacing (which also visits t=999 but never t=0)
+helps DDIM-10 a little (43.1) and leaves DDIM-20 unchanged (25.69 vs 25.69, a coincidence within noise; the two runs differ in IS std
+and the 20-step grids differ in only a few timesteps). For `v_cosine` the effects are small (25.6 -> 22.6 at DDIM-10, 16.5 -> 15.9 at
+DDIM-20 with t_start=980), consistent with its well-behaved x0 estimate at t=999. The study tables above keep the original grid.
+
+Reading the CFG sweep (`cfg_eps_cosine`, DDIM-50, 10k samples with balanced labels; classifier = ResNet-20 trained here, 89.8% CIFAR-10
+test accuracy, `eval/train_classifier.py`): FID-10k is U-shaped in the guidance scale with the minimum at w=1 (10.10, vs 14.68 at w=0
+and 25.04 at w=5), while classifier accuracy on the generated images rises monotonically from 0.80 (w=0) to 0.99 (w=5) and IS peaks at
+w=3. Guidance trades diversity for class fidelity; the FID-optimal scale is far below the accuracy-optimal one.
 
 ## Spend (actual charges from `ece661 compute list`, flex-start v6e-1 at $1.35/h)
 
@@ -173,8 +222,9 @@ instability of eps-prediction near t=T and the motivation for v-prediction.
 | eps_linear   | 6.6       | 8.96      |                                        |
 | x0_linear    | 6.7       | 8.99      |                                        |
 | v_linear     | 6.8       | 9.20      | flex, after ~2 h of exhausted-pool retries (failed reservations charged $0) |
-| cfg          |           |           | on-demand from 2026-11-13 19:15 UTC, expected ~6.6 h x $2.70 = ~$18; config name `cfg_eps_cosine` |
-| **total**    |           | **58.10** | charged so far, of the $150 cap shown by the CLI (~$76 expected after CFG) |
+| cfg_eps_cosine | 6.8     | 18.26     | **on-demand** ($2.70/h), 2026-11-13 19:15 -> 2026-11-14 02:00 UTC |
+| eps_cosine_vweight |     |           | launched 2026-11-18 16:58 UTC on flex (first zone's reservation failed at $0); expected ~$9 flex / ~$18 if on-demand |
+| **total**    |           | **76.36** | charged so far, of the $150 cap shown by the CLI (~$86-95 expected after eps_cosine_vweight) |
 
 Per-session lines (reservation and final charge) are appended automatically to `docs/spend.log`.
 
@@ -183,9 +233,12 @@ Per-session lines (reservation and final charge) are appended automatically to `
 
 - [x] Phase 1: modules, tests, tiny runs for eps/x0/v, samplers, sample grids
 - [x] Phase 1: TPU pilot (eps + cosine, 2k steps, 0.22 s/step on v6e-1) and budget report: docs/PILOT_REPORT.md
-- [x] Phase 2: six study models trained (100k each); FID-10k/IS at 10/20/50/100 DDIM steps (5/6 done, v_linear running); grids for all six
-- [ ] Phase 3: trajectory drift, per-timestep x0 error (5/6 done); summary plots in docs/figs/summary/
-- [ ] Phase 4: CFG model (training on-demand since 2026-11-13), ResNet-20 classifier (done), guidance sweep
+- [x] Phase 2: six study models trained (100k each); FID-10k/IS at 10/20/50/100 DDIM steps; grids for all six
+- [x] Phase 3: trajectory drift, per-timestep x0 error for all six; summary plots in docs/figs/summary/
+- [x] Phase 4: CFG model trained (on-demand, $18.26), ResNet-20 classifier (89.8% test acc), guidance sweep w = 0, 0.5, 1, 2, 3, 5
+- [x] Sampling-only DDIM grid ablation (linspace from 999 / trailing / linspace from 980) on eps_cosine and v_cosine
+- [ ] eps_cosine_vweight (eps target + v-equivalent loss weighting): training since 2026-11-18; then the standard eval
+- [ ] docs/RESULTS.md (final tables, key plots, findings) and AI_USE.md final pass
 
 ## References
 
