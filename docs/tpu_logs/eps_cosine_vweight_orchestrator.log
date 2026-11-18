@@ -1,0 +1,17 @@
+2026-11-18T16:58:12Z [eps_cosine_vweight] reserving flex-start v6e-1 for 9h in europe-west4-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $57.76 left after this, of $150.
+Id:       97ca355a715cbb06
+Name:     ece661-grp-20d1-21cbc1642901-a2405e
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-18T16:59:15Z eps_cosine_vweight START europe-west4-a flex-start Reserves $12.15 has $57.76 left after this, of $150. 
+2026-11-18T17:09:06Z [eps_cosine_vweight] session 97ca355a715cbb06 state=failed while waiting: 97ca355a715cbb06 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:08
+2026-11-18T17:09:06Z [eps_cosine_vweight] session 97ca355a715cbb06 never became reachable
+{
+  "id": "97ca355a715cbb06",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-18T17:09:27Z eps_cosine_vweight 97ca355a715cbb06 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:08
+2026-11-18T17:09:27Z [eps_cosine_vweight] reserving flex-start v6e-1 for 9h in us-east5-a

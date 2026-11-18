@@ -271,3 +271,33 @@ launched
 2026-11-13T23:57:51Z [cfg_eps_cosine] RUNNING | step   68300  loss 0.05467  lr 2.00e-04  223.8 ms/step  elapsed 270.1 min
 2026-11-14T00:02:55Z [cfg_eps_cosine] RUNNING | step   69700  loss 0.05531  lr 2.00e-04  223.4 ms/step  elapsed 275.3 min
 2026-11-14T00:07:59Z [cfg_eps_cosine] RUNNING | step   71000  loss 0.05424  lr 2.00e-04  223.6 ms/step  elapsed 280.5 min
+2026-11-14T00:13:03Z [cfg_eps_cosine] RUNNING | step   72300  loss 0.05490  lr 2.00e-04  223.6 ms/step  elapsed 285.3 min
+2026-11-14T00:18:06Z [cfg_eps_cosine] RUNNING | step   73700  loss 0.05458  lr 2.00e-04  223.0 ms/step  elapsed 290.5 min
+2026-11-14T00:23:09Z [cfg_eps_cosine] RUNNING | [train] saved checkpoint at step 75000
+2026-11-14T00:28:14Z [cfg_eps_cosine] RUNNING | step   76300  loss 0.05509  lr 2.00e-04  228.2 ms/step  elapsed 300.5 min
+2026-11-14T00:33:18Z [cfg_eps_cosine] RUNNING | step   77600  loss 0.05416  lr 2.00e-04  228.1 ms/step  elapsed 305.5 min
+2026-11-14T00:38:22Z [cfg_eps_cosine] RUNNING | step   79000  loss 0.05403  lr 2.00e-04  229.2 ms/step  elapsed 310.8 min
+2026-11-14T00:43:25Z [cfg_eps_cosine] RUNNING | step   80200  loss 0.05349  lr 2.00e-04  224.1 ms/step  elapsed 315.8 min
+2026-11-14T00:48:29Z [cfg_eps_cosine] RUNNING | step   81500  loss 0.05454  lr 2.00e-04  225.1 ms/step  elapsed 320.7 min
+2026-11-14T00:53:33Z [cfg_eps_cosine] RUNNING | step   82900  loss 0.05326  lr 2.00e-04  224.9 ms/step  elapsed 325.9 min
+2026-11-14T00:58:37Z [cfg_eps_cosine] RUNNING | step   84200  loss 0.05400  lr 2.00e-04  224.0 ms/step  elapsed 330.8 min
+2026-11-14T01:03:40Z [cfg_eps_cosine] RUNNING | step   85500  loss 0.05459  lr 2.00e-04  223.8 ms/step  elapsed 335.9 min
+2026-11-14T01:08:44Z [cfg_eps_cosine] RUNNING | step   86900  loss 0.05406  lr 2.00e-04  223.5 ms/step  elapsed 341.1 min
+2026-11-14T01:13:48Z [cfg_eps_cosine] RUNNING | step   88300  loss 0.05459  lr 2.00e-04  223.6 ms/step  elapsed 346.3 min
+2026-11-14T01:18:52Z [cfg_eps_cosine] RUNNING | step   89600  loss 0.05382  lr 2.00e-04  223.7 ms/step  elapsed 351.2 min
+2026-11-14T01:23:56Z [cfg_eps_cosine] RUNNING | step   90900  loss 0.05311  lr 2.00e-04  223.7 ms/step  elapsed 356.3 min
+2026-11-14T01:29:00Z [cfg_eps_cosine] RUNNING | step   92300  loss 0.05539  lr 2.00e-04  223.3 ms/step  elapsed 361.5 min
+2026-11-14T01:34:04Z [cfg_eps_cosine] RUNNING | step   93600  loss 0.05436  lr 2.00e-04  223.2 ms/step  elapsed 366.4 min
+2026-11-14T01:39:07Z [cfg_eps_cosine] RUNNING | step   95000  loss 0.05460  lr 2.00e-04  223.0 ms/step  elapsed 371.6 min
+2026-11-14T01:44:11Z [cfg_eps_cosine] RUNNING | step   96300  loss 0.05382  lr 2.00e-04  223.9 ms/step  elapsed 376.7 min
+2026-11-14T01:49:14Z [cfg_eps_cosine] RUNNING | step   97600  loss 0.05354  lr 2.00e-04  225.1 ms/step  elapsed 381.6 min
+2026-11-14T01:54:18Z [cfg_eps_cosine] RUNNING | step   99000  loss 0.05463  lr 2.00e-04  224.8 ms/step  elapsed 386.8 min
+2026-11-14T01:59:21Z [cfg_eps_cosine] DONE | == 2026-11-14T01:58:39Z exit status DONE ==
+2026-11-14T01:59:21Z [cfg_eps_cosine] training DONE
+{
+  "id": "8e25a15e65afa188",
+  "name": "ece661-grp-20d1-21cbc1642901-6822ff",
+  "state": "deleting",
+  "detail": "Deletion requested, awaiting provider confirmation."
+}
+2026-11-14T02:00:27Z cfg_eps_cosine 8e25a15e65afa188 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       6.8    18.26  2026-11-14T03:14

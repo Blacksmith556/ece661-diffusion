@@ -50,3 +50,6 @@
 2026-11-09T23:44:53Z cfg_eps_cosine b2be00d6e2727d2b ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-10T08:43
 2026-11-10T06:27:36Z v_linear 209f6009df694313 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       6.8     9.20  2026-11-10T08:40
 2026-11-13T19:15:12Z cfg_eps_cosine START europe-west4-a ON-DEMAND Reserves $21.60 has $68.68 left after this, of $150. 
+2026-11-14T02:00:27Z cfg_eps_cosine 8e25a15e65afa188 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  paused       6.8    18.26  2026-11-14T03:14
+2026-11-18T16:59:15Z eps_cosine_vweight START europe-west4-a flex-start Reserves $12.15 has $57.76 left after this, of $150. 
+2026-11-18T17:09:27Z eps_cosine_vweight 97ca355a715cbb06 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:08

@@ -37,3 +37,13 @@ def test_wrong_prediction_gives_positive_error():
             return torch.zeros_like(xt)
     res = x0_error_curve(Zero(), s, "eps", x0, noise, [500])   # eps_hat=0 -> x0_hat = x_t/alpha != 0
     assert res[0]["mse"] > 0.1
+
+
+def test_load_test_images_returns_matching_labels():
+    """Conditional checkpoints are evaluated with the true test labels, so the loader must return them aligned."""
+    import torchvision
+    from eval.x0_error import load_test_images
+    x, noise, y = load_test_images(6, "data", "cpu")
+    ds = torchvision.datasets.CIFAR10("data", train=False, download=False)
+    assert x.shape == (6, 3, 32, 32) and noise.shape == x.shape
+    assert y.dtype == torch.long and y.tolist() == list(ds.targets[:6])

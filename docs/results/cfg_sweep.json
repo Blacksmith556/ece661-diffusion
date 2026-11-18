@@ -1,0 +1,63 @@
+{
+  "name": "cfg_eps_cosine",
+  "target": "eps",
+  "schedule": "cosine",
+  "ckpt_step": 100000,
+  "label_dropout": 0.1,
+  "classifier_test_acc": 0.897599995136261,
+  "steps": 50,
+  "n": 10000,
+  "seed": 0,
+  "labels": "j % 10 (balanced)",
+  "metric": "FID-10k vs cifar10-train (50k); IS 10 splits; accuracy = ResNet-20 top-1 vs label",
+  "scales": [
+    {
+      "scale": 0.0,
+      "fid": 14.683139600557297,
+      "is_mean": 8.393012827665057,
+      "is_std": 0.17008092659758453,
+      "accuracy": 0.7989000082015991,
+      "seconds": 1407.4
+    },
+    {
+      "scale": 0.5,
+      "fid": 10.478969407771274,
+      "is_mean": 8.771852918982379,
+      "is_std": 0.1813240895573368,
+      "accuracy": 0.9208999872207642,
+      "seconds": 1404.2
+    },
+    {
+      "scale": 1.0,
+      "fid": 10.102764302131959,
+      "is_mean": 8.943343295372788,
+      "is_std": 0.15445812699564676,
+      "accuracy": 0.9603999853134155,
+      "seconds": 1405.3
+    },
+    {
+      "scale": 2.0,
+      "fid": 12.985778928876755,
+      "is_mean": 9.164970147232731,
+      "is_std": 0.1944757745145204,
+      "accuracy": 0.9854999780654907,
+      "seconds": 1403.8
+    },
+    {
+      "scale": 3.0,
+      "fid": 17.24078520516656,
+      "is_mean": 9.182215223741895,
+      "is_std": 0.2248870820196352,
+      "accuracy": 0.9912999868392944,
+      "seconds": 1403.0
+    },
+    {
+      "scale": 5.0,
+      "fid": 25.03553844833465,
+      "is_mean": 8.975480286482915,
+      "is_std": 0.1813771079004356,
+      "accuracy": 0.9945999979972839,
+      "seconds": 1402.7
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "eps_cosine",
+  "target": "eps",
+  "schedule": "cosine",
+  "ckpt_step": 100000,
+  "n": 10000,
+  "seed": 0,
+  "guidance": null,
+  "fid_reference": "cifar10-train (50k)",
+  "spacing": "trailing",
+  "t_start": null,
+  "metric": "FID-10k vs cifar10-train (50k); IS 10 splits",
+  "ddim": {
+    "10": {
+      "fid": 43.069514805071776,
+      "is_mean": 7.333543398280241,
+      "is_std": 0.11845692238260715,
+      "gen_seconds": 156.6
+    },
+    "20": {
+      "fid": 25.693540553484866,
+      "is_mean": 7.825053210966094,
+      "is_std": 0.1209826764289232,
+      "gen_seconds": 310.8
+    }
+  }
+}

@@ -44,7 +44,8 @@ def load_test_images(n, data_root, device, seed=0):
     ds = torchvision.datasets.CIFAR10(data_root, train=False, download=True)
     x = torch.from_numpy(ds.data[:n]).permute(0, 3, 1, 2).float().div(127.5).sub(1.0)
     noise = torch.randn(x.shape, generator=torch.Generator().manual_seed(seed))
-    return x.to(device), noise.to(device)
+    y = torch.tensor(ds.targets[:n], dtype=torch.long)
+    return x.to(device), noise.to(device), y.to(device)
 
 
 def main():
@@ -62,10 +63,11 @@ def main():
         ts = sorted(set([0, 1, 2, 5, 10, 20, 50] + list(range(100, 1000, 50)) + [950, 980, 990, 995, 998, 999]))
     model, cfg, sched = load_ema_model(args.ckpt, args.device)
     step = torch.load(args.ckpt, map_location="cpu")["step"]
-    x0, noise = load_test_images(args.n, cfg.get("data_root", os.path.join(REPO, "data")), args.device, args.seed)
-    curve = x0_error_curve(model, sched, cfg["target"], x0, noise, ts)
+    x0, noise, y = load_test_images(args.n, cfg.get("data_root", os.path.join(REPO, "data")), args.device, args.seed)
+    cond = cfg.get("num_classes") is not None          # conditional checkpoints get the true test labels
+    curve = x0_error_curve(model, sched, cfg["target"], x0, noise, ts, y=y if cond else None)
     res = {"name": cfg["name"], "target": cfg["target"], "schedule": cfg["schedule"], "ckpt_step": step, "n": args.n,
-           "seed": args.seed, "split": "cifar10-test", "curve": curve}
+           "seed": args.seed, "split": "cifar10-test", "labels": "true test labels" if cond else None, "curve": curve}
     for r in curve:
         print(f"[x0err] {cfg['name']} t={r['t']:4d}  x0 MSE {r['mse']:.5f} (clipped {r['mse_clipped']:.5f})  eps MSE {r['eps_mse']:.5f}")
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)

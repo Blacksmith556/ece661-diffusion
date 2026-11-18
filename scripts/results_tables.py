@@ -5,7 +5,7 @@
 """
 import glob, json, os, sys
 
-ORDER = ["eps_linear", "eps_cosine", "x0_linear", "x0_cosine", "v_linear", "v_cosine", "cfg_eps_cosine"]
+ORDER = ["eps_linear", "eps_cosine", "x0_linear", "x0_cosine", "v_linear", "v_cosine", "eps_cosine_vweight", "cfg_eps_cosine"]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
