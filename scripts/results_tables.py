@@ -23,6 +23,12 @@ def table(header, rows):
     return "\n".join([fmt(header), "|" + "|".join("-" * (x + 2) for x in w) + "|"] + [fmt(r) for r in rows])
 
 
+def cell(d, k, key, nd=2):
+    """One table cell; '-' while an evaluation is still running and the JSON only has some step counts."""
+    r = d["ddim"].get(str(k))
+    return f"{r[key]:.{nd}f}" if r is not None else "-"
+
+
 def render():
     parts = []
     fid = load("fid")
@@ -32,16 +38,15 @@ def render():
         parts.append(f"**FID-{n//1000}k / IS** ({n//1000}k EMA samples per cell, seed 0, vs CIFAR-10 train 50k; "
                      f"IS over 10 splits). Lower FID / higher IS is better.\n")
         parts.append(table(["model"] + [f"DDIM-{k} FID-{n//1000}k" for k in ks] + [f"DDIM-{k} IS" for k in ks],
-                           [[d["name"]] + [f"{d['ddim'][str(k)]['fid']:.2f}" for k in ks]
-                            + [f"{d['ddim'][str(k)]['is_mean']:.2f}" for k in ks] for d in fid]))
+                           [[d["name"]] + [cell(d, k, "fid") for k in ks] + [cell(d, k, "is_mean") for k in ks] for d in fid]))
     drift = load("drift")
     if drift:
         ks = sorted({int(k) for d in drift for k in d["ddim"]})
         parts.append(f"\n**Trajectory drift** vs DDIM-1000 from the same noise ({drift[0]['n']} images, seed 0): "
                      f"mean per-image MSE in [-1,1] pixel space / mean LPIPS (AlexNet).\n")
         parts.append(table(["model"] + [f"DDIM-{k} MSE" for k in ks] + [f"DDIM-{k} LPIPS" for k in ks],
-                           [[d["name"]] + [f"{d['ddim'][str(k)]['mse']:.4f}" for k in ks]
-                            + [f"{d['ddim'][str(k)]['lpips']:.4f}" for k in ks] for d in drift]))
+                           [[d["name"]] + [cell(d, k, "mse", 4) for k in ks] + [cell(d, k, "lpips", 4) for k in ks]
+                            for d in drift]))
     x0 = load("x0err")
     if x0:
         ts = [10, 100, 300, 500, 700, 900, 999]
@@ -94,9 +99,12 @@ if __name__ == "__main__":
     md = render()
     if "--print" in sys.argv:
         print(md); sys.exit()
-    p = os.path.join(ROOT, "README.md")
-    s = open(p, encoding="utf-8").read()
-    a, b = "<!-- results:start -->", "<!-- results:end -->"
-    i, j = s.index(a) + len(a), s.index(b)
-    open(p, "w", encoding="utf-8", newline="\n").write(s[:i] + "\n" + md + s[j:])
-    print("README results section updated")
+    for rel in ("README.md", os.path.join("docs", "RESULTS.md")):   # same tables in both, between the same markers
+        p = os.path.join(ROOT, rel)
+        if not os.path.exists(p):
+            continue
+        s = open(p, encoding="utf-8").read()
+        a, b = "<!-- results:start -->", "<!-- results:end -->"
+        i, j = s.index(a) + len(a), s.index(b)
+        open(p, "w", encoding="utf-8", newline="\n").write(s[:i] + "\n" + md + s[j:])
+        print(f"{rel} results section updated")

@@ -140,14 +140,15 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 <!-- results:start -->
 **FID-10k / IS** (10k EMA samples per cell, seed 0, vs CIFAR-10 train 50k; IS over 10 splits). Lower FID / higher IS is better.
 
-| model      | DDIM-10 FID-10k | DDIM-20 FID-10k | DDIM-50 FID-10k | DDIM-100 FID-10k | DDIM-10 IS | DDIM-20 IS | DDIM-50 IS | DDIM-100 IS |
-|------------|-----------------|-----------------|-----------------|------------------|------------|------------|------------|-------------|
-| eps_linear | 19.96           | 16.35           | 14.84           | 13.98            | 7.54       | 7.81       | 7.88       | 7.92        |
-| eps_cosine | 47.71           | 25.69           | 17.19           | 14.88            | 7.18       | 7.83       | 8.20       | 8.28        |
-| x0_linear  | 55.16           | 44.43           | 37.82           | 36.16            | 6.15       | 6.46       | 6.50       | 6.55        |
-| x0_cosine  | 43.38           | 31.32           | 26.28           | 25.16            | 6.48       | 7.01       | 7.15       | 7.15        |
-| v_linear   | 32.91           | 25.20           | 21.61           | 19.86            | 7.01       | 7.29       | 7.37       | 7.42        |
-| v_cosine   | 25.58           | 16.47           | 12.96           | 11.85            | 7.28       | 7.68       | 7.90       | 7.99        |
+| model          | DDIM-10 FID-10k | DDIM-20 FID-10k | DDIM-50 FID-10k | DDIM-100 FID-10k | DDIM-10 IS | DDIM-20 IS | DDIM-50 IS | DDIM-100 IS |
+|----------------|-----------------|-----------------|-----------------|------------------|------------|------------|------------|-------------|
+| eps_linear     | 19.96           | 16.35           | 14.84           | 13.98            | 7.54       | 7.81       | 7.88       | 7.92        |
+| eps_cosine     | 47.71           | 25.69           | 17.19           | 14.88            | 7.18       | 7.83       | 8.20       | 8.28        |
+| x0_linear      | 55.16           | 44.43           | 37.82           | 36.16            | 6.15       | 6.46       | 6.50       | 6.55        |
+| x0_cosine      | 43.38           | 31.32           | 26.28           | 25.16            | 6.48       | 7.01       | 7.15       | 7.15        |
+| v_linear       | 32.91           | 25.20           | 21.61           | 19.86            | 7.01       | 7.29       | 7.37       | 7.42        |
+| v_cosine       | 25.58           | 16.47           | 12.96           | 11.85            | 7.28       | 7.68       | 7.90       | 7.99        |
+| cfg_eps_cosine | 42.63           | -               | -               | -                | 7.79       | -          | -          | -           |
 
 **Trajectory drift** vs DDIM-1000 from the same noise (512 images, seed 0): mean per-image MSE in [-1,1] pixel space / mean LPIPS (AlexNet).
 
