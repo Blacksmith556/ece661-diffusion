@@ -6,6 +6,7 @@
 # Env: RESUME_TEST=1 runs scripts/tpu_resume_test.sh on the first session before the long run.
 #      ATTACH_SID=<id> monitors an existing session (relaunches only if no train.py is running there).
 #      ZONES="..." overrides the zone order.  ON_DEMAND=1 uses --on-demand (only with Kuo's explicit OK).
+#      FLEX_WAIT_MAX=<s> exit 3 after this long without flex capacity (default 7200).
 # Exit: 0 DONE | 2 training failed | 3 no flex capacity for > 2 h | 4 setup/sync failed repeatedly.
 # Logs: docs/tpu_logs/<name>_orchestrator.log ; spend lines appended to docs/spend.log.
 set -uo pipefail
@@ -88,7 +89,7 @@ while true; do
   [ -n "$SID" ] || until start_session; do
     [ -z "$UNAVAIL_SINCE" ] && UNAVAIL_SINCE=$(date +%s)
     waited=$(( $(date +%s) - UNAVAIL_SINCE ))
-    if [ "$waited" -gt 7200 ]; then log "no flex capacity for $((waited/60)) min: STOP, ask Kuo before --on-demand"; exit 3; fi
+    if [ "$waited" -gt "${FLEX_WAIT_MAX:-7200}" ]; then log "no flex capacity for $((waited/60)) min: STOP (exit 3; --on-demand only with Kuo's OK)"; exit 3; fi
     log "no flex capacity in any zone (waiting $((waited/60)) min so far); retry in 10 min"; sleep 600
   done
   UNAVAIL_SINCE=""

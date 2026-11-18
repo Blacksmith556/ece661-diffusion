@@ -1,0 +1,8 @@
+base: _base.yaml
+name: eps_cosine_vweight
+target: eps
+schedule: cosine
+# eps-target trained with the v-target's loss: per-sample eps MSE weighted by 1/alpha_t^2 = 1/abar_t = 1 + 1/SNR_t
+# (equivalently (1 + SNR_t) * x0 MSE).  Everything else identical to eps_cosine.  tests/test_train.py checks the
+# weighted eps loss equals the v loss on random inputs.
+loss_weight: v_equivalent

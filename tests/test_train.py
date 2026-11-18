@@ -121,3 +121,57 @@ def test_resume_without_checkpoint_starts_fresh(tmp_path, monkeypatch, capsys):
     _run_main(monkeypatch, ["--config", cfg, "--device", "cpu", "--out_root", out, "--steps", "2", "--resume"])
     assert "resumed" not in capsys.readouterr().out
     assert torch.load(os.path.join(out, "checkpoints", "rt", "latest.pt"), map_location="cpu")["step"] == 2
+
+
+# ----------------------------------------------------------------------------- loss weighting (eps_cosine_vweight)
+def _eps_as_v(eps_hat, xt, ab):
+    """The v-prediction implied by an eps-prediction: v_hat = alpha*eps_hat - sigma*x0_hat, x0_hat = (xt - sigma*eps_hat)/alpha."""
+    a = ab.sqrt().view(-1, 1, 1, 1); s = (1 - ab).sqrt().view(-1, 1, 1, 1)
+    return a * eps_hat - s * (xt - s * eps_hat) / a
+
+
+def test_v_equivalent_weighted_eps_loss_equals_v_loss():
+    """loss_weight='v_equivalent' weights the per-sample eps MSE by 1/alpha_t^2 = 1 + 1/SNR_t; on random inputs
+    (including t=999 under cosine) it must equal the plain v-target MSE of the equivalent v-prediction."""
+    s = make_schedule("cosine")
+    g = torch.Generator().manual_seed(3)
+    x0 = (torch.rand(6, 3, 8, 8, generator=g, dtype=torch.float64) * 2 - 1)
+    noise = torch.randn(6, 3, 8, 8, generator=g, dtype=torch.float64)
+    t = torch.tensor([0, 7, 250, 600, 990, 999])
+    eps_hat = torch.randn(6, 3, 8, 8, generator=g, dtype=torch.float64)
+    ab = s.alphas_cumprod.double()[t]
+
+    class EpsNet(torch.nn.Module):
+        def forward(self, xt, tt, y=None):
+            return eps_hat
+
+    class VNet(torch.nn.Module):
+        def forward(self, xt, tt, y=None):
+            return _eps_as_v(eps_hat, xt, ab)
+
+    weighted = diffusion_loss(EpsNet(), s, "eps", x0, t, noise, loss_weight="v_equivalent")
+    v_loss = diffusion_loss(VNet(), s, "v", x0, t, noise)
+    assert torch.isfinite(weighted)
+    assert torch.allclose(weighted, v_loss, rtol=1e-6), (weighted.item(), v_loss.item())
+
+
+def test_default_loss_weight_is_plain_mse():
+    s = make_schedule("cosine")
+    x0 = torch.rand(3, 3, 8, 8) * 2 - 1
+    noise = torch.randn_like(x0)
+    t = torch.tensor([5, 500, 999])
+    out = torch.randn_like(x0)
+
+    class Net(torch.nn.Module):
+        def forward(self, xt, tt, y=None):
+            return out
+    assert torch.allclose(diffusion_loss(Net(), s, "eps", x0, t, noise), torch.nn.functional.mse_loss(out, noise))
+    assert torch.allclose(diffusion_loss(Net(), s, "eps", x0, t, noise, loss_weight=None),
+                          torch.nn.functional.mse_loss(out, noise))
+
+
+def test_unknown_loss_weight_rejected():
+    s = make_schedule("linear")
+    x0 = torch.zeros(1, 3, 8, 8); noise = torch.zeros_like(x0); t = torch.tensor([1])
+    with pytest.raises(ValueError):
+        diffusion_loss(_tiny(), s, "eps", x0, t, noise, loss_weight="snr")

@@ -92,16 +92,29 @@ class CIFARTensors:
 
 
 # ----------------------------------------------------------------------------- loss / step
-def diffusion_loss(model, sched, target: str, x0, t, noise, y=None):
+LOSS_WEIGHTS = (None, "v_equivalent")
+
+
+def diffusion_loss(model, sched, target: str, x0, t, noise, y=None, loss_weight=None):
+    """MSE between the network output and the target.  loss_weight=None: plain mean.  loss_weight='v_equivalent':
+    the per-sample MSE is weighted by 1/alpha_t^2 = 1/abar_t = 1 + 1/SNR_t, which for target='eps' makes the loss
+    identical to the v-target loss of the implied v-prediction (||v - v_hat||^2 = ||eps - eps_hat||^2 / alpha_t^2);
+    the same quantity equals (1 + SNR_t) ||x0 - x0_hat||^2.  Weights are a gather on a fixed table (XLA-friendly)."""
     xt = sched.q_sample(x0, t, noise)
     out = model(xt, t, y) if y is not None else model(xt, t)
-    tgt = make_target(target, x0, noise, sched.alphas_cumprod.to(t.device)[t])
-    return F.mse_loss(out, tgt)
+    ab = sched.alphas_cumprod.to(t.device)[t]
+    tgt = make_target(target, x0, noise, ab)
+    if loss_weight is None:
+        return F.mse_loss(out, tgt)
+    if loss_weight == "v_equivalent":
+        per_sample = ((out - tgt) ** 2).flatten(1).mean(1)
+        return (per_sample / ab.to(per_sample.dtype)).mean()
+    raise ValueError(f"unknown loss_weight {loss_weight!r}; use one of {LOSS_WEIGHTS}")
 
 
-def train_step(model, opt, ema, sched, target, x0, t, noise, y=None, grad_clip=1.0, xla=False):
+def train_step(model, opt, ema, sched, target, x0, t, noise, y=None, grad_clip=1.0, xla=False, loss_weight=None):
     opt.zero_grad(set_to_none=True)
-    loss = diffusion_loss(model, sched, target, x0, t, noise, y)
+    loss = diffusion_loss(model, sched, target, x0, t, noise, y, loss_weight)
     loss.backward()
     if grad_clip:
         torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip, foreach=False)
@@ -166,7 +179,8 @@ def main():
 
     seed_all(cfg["seed"])
     device, xla = get_device(args.device)
-    print(f"[train] {name}: target={cfg['target']} schedule={cfg['schedule']} device={device} xla={xla}")
+    print(f"[train] {name}: target={cfg['target']} schedule={cfg['schedule']} loss_weight={cfg.get('loss_weight')} "
+          f"device={device} xla={xla}")
 
     sched = make_schedule(cfg["schedule"], cfg.get("T", 1000)).to(device)
     model = build_model(cfg).to(device)
@@ -212,7 +226,8 @@ def main():
             y = torch.where(drop, torch.full_like(y, null_class), y)
         else:
             y = None
-        loss = train_step(model, opt, ema, sched, target, x0, t, noise, y, cfg.get("grad_clip", 1.0), xla)
+        loss = train_step(model, opt, ema, sched, target, x0, t, noise, y, cfg.get("grad_clip", 1.0), xla,
+                          cfg.get("loss_weight"))
         acc = acc + loss
         if xla:
             import torch_xla.core.xla_model as xm
