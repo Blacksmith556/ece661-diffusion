@@ -22,3 +22,146 @@ State:    pending
 Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
 Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
 2026-11-18T17:10:29Z eps_cosine_vweight START us-east5-a flex-start Reserves $12.15 has $57.76 left after this, of $150. 
+2026-11-18T17:19:46Z [eps_cosine_vweight] session 414aa5ee9d3bdb17 state=failed while waiting: 414aa5ee9d3bdb17 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:19
+2026-11-18T17:19:46Z [eps_cosine_vweight] session 414aa5ee9d3bdb17 never became reachable
+{
+  "id": "414aa5ee9d3bdb17",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-18T17:20:07Z eps_cosine_vweight 414aa5ee9d3bdb17 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:19
+2026-11-18T17:20:07Z [eps_cosine_vweight] reserving flex-start v6e-1 for 9h in us-east5-b
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $57.76 left after this, of $150.
+Id:       fecb127eade0989e
+Name:     ece661-grp-20d1-21cbc1642901-59dec8
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-18T17:21:09Z eps_cosine_vweight START us-east5-b flex-start Reserves $12.15 has $57.76 left after this, of $150. 
+2026-11-18T17:30:25Z [eps_cosine_vweight] session fecb127eade0989e state=failed while waiting: fecb127eade0989e ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:30
+2026-11-18T17:30:25Z [eps_cosine_vweight] session fecb127eade0989e never became reachable
+{
+  "id": "fecb127eade0989e",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-18T17:30:46Z eps_cosine_vweight fecb127eade0989e ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:30
+2026-11-18T17:30:46Z [eps_cosine_vweight] reserving flex-start v6e-1 for 9h in us-central1-b
+Error 409: the provider refused: ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in us-central1-b within the allocation window. Retry later or choose another allowed zone with --zone.
+2026-11-18T17:30:53Z [eps_cosine_vweight] zone us-central1-b: Error 409: the provider refused: ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS: Google could not allocate the requested TPU in us-central1-b within the allocation w
+2026-11-18T17:30:53Z [eps_cosine_vweight] reserving flex-start v6e-1 for 9h in southamerica-west1-a
+Reserves $12.15: ct6e-standard-1t (flex-start) at $1.35/h for 9 h. Your group has $45.63 left after this, of $150.
+Id:       e294c815db7ad661
+Name:     ece661-grp-20d1-21cbc1642901-d223d7
+State:    pending
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-18T17:31:55Z eps_cosine_vweight START southamerica-west1-a flex-start Reserves $12.15 has $45.63 left after this, of $150. 
+2026-11-18T17:41:49Z [eps_cosine_vweight] session e294c815db7ad661 state=failed while waiting: e294c815db7ad661 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:40
+2026-11-18T17:41:49Z [eps_cosine_vweight] session e294c815db7ad661 never became reachable
+{
+  "id": "e294c815db7ad661",
+  "state": "ended",
+  "detail": "The request is already closed."
+}
+2026-11-18T17:42:10Z eps_cosine_vweight e294c815db7ad661 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:40
+2026-11-18T17:42:10Z [eps_cosine_vweight] no flex capacity in any zone (waiting 0 min so far); retry in 10 min
+2026-11-18T17:42:47Z [eps_cosine_vweight] reserving ON-DEMAND v6e-1 for 8h in europe-west4-a
+Reserves $21.60: ct6e-standard-1t (standard) at $2.7/h for 8 h. Your group has $48.31 left after this, of $150.
+Id:       4d3214672f59dba9
+Name:     ece661-grp-20d1-21cbc1642901-c7edf4
+State:    created
+Bucket:   gs://ece661-grp-20d1-21cbc1642901 mounted at /mnt/group. Keep checkpoints there: the disk is deleted with the machine.
+Idle:     deleted after 30 minutes with no SSH session, no accelerator work, and low load. A running job counts as work. Otherwise: touch /tmp/ece661-busy
+2026-11-18T17:43:49Z eps_cosine_vweight START europe-west4-a ON-DEMAND Reserves $21.60 has $48.31 left after this, of $150. 
+2026-11-18T17:45:48Z [eps_cosine_vweight] session 4d3214672f59dba9 running, ssh ok (ece661-4d321467)
+synced
+launched
+2026-11-18T18:09:07Z [eps_cosine_vweight] setup+training chain launched on ece661-4d321467 (training resumes if latest.pt exists)
+2026-11-18T18:14:12Z [eps_cosine_vweight] RUNNING |   xm.mark_step()
+2026-11-18T18:19:15Z [eps_cosine_vweight] RUNNING | step    1200  loss 1120.97546  lr 4.80e-05  220.4 ms/step  elapsed 7.1 min
+2026-11-18T18:24:19Z [eps_cosine_vweight] RUNNING | step    2500  loss 363.16714  lr 1.00e-04  217.8 ms/step  elapsed 11.8 min
+2026-11-18T18:29:22Z [eps_cosine_vweight] RUNNING | step    3900  loss 362.53168  lr 1.56e-04  218.2 ms/step  elapsed 16.9 min
+2026-11-18T18:34:26Z [eps_cosine_vweight] RUNNING | step    5300  loss 258.76440  lr 2.00e-04  218.5 ms/step  elapsed 22.2 min
+2026-11-18T18:39:29Z [eps_cosine_vweight] RUNNING | step    6400  loss 231.38475  lr 2.00e-04  220.5 ms/step  elapsed 27.0 min
+2026-11-18T18:44:32Z [eps_cosine_vweight] RUNNING | step    7800  loss 100.43335  lr 2.00e-04  220.5 ms/step  elapsed 32.2 min
+2026-11-18T18:49:36Z [eps_cosine_vweight] RUNNING | step    9000  loss 135.36198  lr 2.00e-04  220.6 ms/step  elapsed 37.4 min
+2026-11-18T18:54:40Z [eps_cosine_vweight] RUNNING | step   10300  loss 114.17123  lr 2.00e-04  221.2 ms/step  elapsed 42.4 min
+2026-11-18T18:59:44Z [eps_cosine_vweight] RUNNING | step   11700  loss 148.54353  lr 2.00e-04  222.8 ms/step  elapsed 47.6 min
+2026-11-18T19:04:47Z [eps_cosine_vweight] RUNNING | step   13000  loss 104.70177  lr 2.00e-04  227.7 ms/step  elapsed 52.4 min
+2026-11-18T19:09:51Z [eps_cosine_vweight] RUNNING | step   14400  loss 98.82825  lr 2.00e-04  228.4 ms/step  elapsed 57.7 min
+2026-11-18T19:14:55Z [eps_cosine_vweight] RUNNING | step   15600  loss 48.10427  lr 2.00e-04  229.2 ms/step  elapsed 62.6 min
+2026-11-18T19:19:59Z [eps_cosine_vweight] RUNNING | step   16700  loss 99.09333  lr 2.00e-04  758.4 ms/step  elapsed 67.8 min
+2026-11-18T19:25:03Z [eps_cosine_vweight] RUNNING | step   17800  loss 47.81493  lr 2.00e-04  234.1 ms/step  elapsed 72.8 min
+2026-11-18T19:30:06Z [eps_cosine_vweight] RUNNING | step   19100  loss 75.30346  lr 2.00e-04  235.2 ms/step  elapsed 77.9 min
+2026-11-18T19:35:10Z [eps_cosine_vweight] RUNNING | step   20200  loss 139.03111  lr 2.00e-04  226.1 ms/step  elapsed 82.7 min
+2026-11-18T19:40:13Z [eps_cosine_vweight] RUNNING | step   21600  loss 77.64333  lr 2.00e-04  230.8 ms/step  elapsed 88.1 min
+2026-11-18T19:45:16Z [eps_cosine_vweight] RUNNING | step   22900  loss 76.81720  lr 2.00e-04  237.5 ms/step  elapsed 93.1 min
+2026-11-18T19:50:20Z [eps_cosine_vweight] RUNNING | step   24000  loss 76.42008  lr 2.00e-04  256.1 ms/step  elapsed 97.8 min
+2026-11-18T19:55:23Z [eps_cosine_vweight] RUNNING | step   25100  loss 103.20167  lr 2.00e-04  396.7 ms/step  elapsed 102.9 min
+2026-11-18T20:00:27Z [eps_cosine_vweight] RUNNING | step   26400  loss 96.93580  lr 2.00e-04  234.8 ms/step  elapsed 108.2 min
+2026-11-18T20:05:30Z [eps_cosine_vweight] RUNNING | step   27700  loss 73.27704  lr 2.00e-04  233.8 ms/step  elapsed 113.3 min
+2026-11-18T20:10:34Z [eps_cosine_vweight] RUNNING | step   29000  loss 109.27500  lr 2.00e-04  232.1 ms/step  elapsed 118.3 min
+2026-11-18T20:15:37Z [eps_cosine_vweight] RUNNING | step   30200  loss 104.93070  lr 2.00e-04  231.4 ms/step  elapsed 123.2 min
+2026-11-18T20:20:41Z [eps_cosine_vweight] RUNNING | step   31500  loss 33.68205  lr 2.00e-04  231.4 ms/step  elapsed 128.2 min
+2026-11-18T20:25:44Z [eps_cosine_vweight] RUNNING | step   32900  loss 77.00976  lr 2.00e-04  231.7 ms/step  elapsed 133.6 min
+2026-11-18T20:30:47Z [eps_cosine_vweight] RUNNING | step   34200  loss 47.80094  lr 2.00e-04  231.6 ms/step  elapsed 138.6 min
+2026-11-18T20:35:51Z [eps_cosine_vweight] RUNNING | step   35400  loss 25.10759  lr 2.00e-04  231.1 ms/step  elapsed 143.5 min
+2026-11-18T20:40:54Z [eps_cosine_vweight] RUNNING | step   36700  loss 24.42780  lr 2.00e-04  231.4 ms/step  elapsed 148.5 min
+2026-11-18T20:45:58Z [eps_cosine_vweight] RUNNING | step   38000  loss 53.24981  lr 2.00e-04  233.0 ms/step  elapsed 153.5 min
+2026-11-18T20:51:01Z [eps_cosine_vweight] RUNNING | step   39300  loss 75.52838  lr 2.00e-04  237.6 ms/step  elapsed 158.7 min
+2026-11-18T20:56:05Z [eps_cosine_vweight] RUNNING | step   40500  loss 40.41964  lr 2.00e-04  242.3 ms/step  elapsed 163.9 min
+2026-11-18T21:01:09Z [eps_cosine_vweight] RUNNING | step   41700  loss 49.62837  lr 2.00e-04  231.9 ms/step  elapsed 168.7 min
+2026-11-18T21:06:13Z [eps_cosine_vweight] RUNNING | step   43000  loss 24.86778  lr 2.00e-04  230.9 ms/step  elapsed 173.7 min
+2026-11-18T21:11:16Z [eps_cosine_vweight] RUNNING | step   44300  loss 40.19423  lr 2.00e-04  238.7 ms/step  elapsed 178.8 min
+2026-11-18T21:16:20Z [eps_cosine_vweight] RUNNING | step   45600  loss 58.26505  lr 2.00e-04  233.0 ms/step  elapsed 184.1 min
+2026-11-18T21:21:24Z [eps_cosine_vweight] RUNNING | step   46900  loss 50.24518  lr 2.00e-04  236.5 ms/step  elapsed 189.1 min
+2026-11-18T21:26:27Z [eps_cosine_vweight] RUNNING | step   48200  loss 38.97498  lr 2.00e-04  228.9 ms/step  elapsed 194.1 min
+2026-11-18T21:31:31Z [eps_cosine_vweight] RUNNING | step   49500  loss 31.96136  lr 2.00e-04  230.8 ms/step  elapsed 199.1 min
+2026-11-18T21:36:34Z [eps_cosine_vweight] RUNNING | step   50800  loss 67.43990  lr 2.00e-04  223.9 ms/step  elapsed 204.3 min
+2026-11-18T21:41:38Z [eps_cosine_vweight] RUNNING | step   52100  loss 89.01758  lr 2.00e-04  231.9 ms/step  elapsed 209.3 min
+2026-11-18T21:46:42Z [eps_cosine_vweight] RUNNING | step   53400  loss 63.80748  lr 2.00e-04  239.6 ms/step  elapsed 214.4 min
+2026-11-18T21:51:45Z [eps_cosine_vweight] RUNNING | step   54700  loss 77.07796  lr 2.00e-04  232.7 ms/step  elapsed 219.5 min
+2026-11-18T21:56:49Z [eps_cosine_vweight] RUNNING | step   56000  loss 28.93538  lr 2.00e-04  227.8 ms/step  elapsed 224.7 min
+2026-11-18T22:01:52Z [eps_cosine_vweight] RUNNING | step   57300  loss 18.67329  lr 2.00e-04  232.1 ms/step  elapsed 229.7 min
+2026-11-18T22:06:56Z [eps_cosine_vweight] RUNNING | step   58600  loss 50.27266  lr 2.00e-04  228.7 ms/step  elapsed 234.7 min
+2026-11-18T22:12:00Z [eps_cosine_vweight] RUNNING | step   59900  loss 30.51174  lr 2.00e-04  230.0 ms/step  elapsed 239.7 min
+2026-11-18T22:17:03Z [eps_cosine_vweight] RUNNING | step   61100  loss 36.83858  lr 2.00e-04  229.5 ms/step  elapsed 244.7 min
+2026-11-18T22:22:07Z [eps_cosine_vweight] RUNNING | step   62400  loss 26.71321  lr 2.00e-04  234.0 ms/step  elapsed 249.7 min
+2026-11-18T22:27:11Z [eps_cosine_vweight] RUNNING | step   63700  loss 11.21495  lr 2.00e-04  238.3 ms/step  elapsed 254.8 min
+2026-11-18T22:32:14Z [eps_cosine_vweight] RUNNING | step   65000  loss 24.97080  lr 2.00e-04  230.2 ms/step  elapsed 259.9 min
+2026-11-18T22:37:18Z [eps_cosine_vweight] RUNNING | step   66300  loss 44.90434  lr 2.00e-04  237.1 ms/step  elapsed 265.2 min
+2026-11-18T22:42:21Z [eps_cosine_vweight] RUNNING | step   67600  loss 32.48919  lr 2.00e-04  229.6 ms/step  elapsed 270.2 min
+2026-11-18T22:47:26Z [eps_cosine_vweight] RUNNING | step   68900  loss 20.28163  lr 2.00e-04  230.6 ms/step  elapsed 275.3 min
+2026-11-18T22:52:28Z [eps_cosine_vweight] RUNNING | step   70100  loss 53.53750  lr 2.00e-04  379.9 ms/step  elapsed 280.1 min
+2026-11-18T22:57:32Z [eps_cosine_vweight] RUNNING | step   71400  loss 33.61981  lr 2.00e-04  230.4 ms/step  elapsed 285.1 min
+2026-11-18T23:02:36Z [eps_cosine_vweight] RUNNING | step   72800  loss 34.45807  lr 2.00e-04  229.7 ms/step  elapsed 290.5 min
+2026-11-18T23:07:40Z [eps_cosine_vweight] RUNNING | step   74100  loss 28.17596  lr 2.00e-04  229.4 ms/step  elapsed 295.5 min
+2026-11-18T23:12:44Z [eps_cosine_vweight] RUNNING | step   75300  loss 15.17915  lr 2.00e-04  229.3 ms/step  elapsed 300.3 min
+2026-11-18T23:17:47Z [eps_cosine_vweight] RUNNING | step   76700  loss 46.22342  lr 2.00e-04  230.1 ms/step  elapsed 305.7 min
+2026-11-18T23:22:51Z [eps_cosine_vweight] RUNNING | step   78000  loss 29.64902  lr 2.00e-04  229.7 ms/step  elapsed 310.6 min
+2026-11-18T23:27:55Z [eps_cosine_vweight] RUNNING | step   79300  loss 30.91593  lr 2.00e-04  224.7 ms/step  elapsed 315.6 min
+2026-11-18T23:32:59Z [eps_cosine_vweight] RUNNING | step   80500  loss 30.32145  lr 2.00e-04  229.2 ms/step  elapsed 320.7 min
+2026-11-18T23:38:02Z [eps_cosine_vweight] RUNNING | step   81800  loss 30.06322  lr 2.00e-04  231.5 ms/step  elapsed 325.8 min
+2026-11-18T23:43:05Z [eps_cosine_vweight] RUNNING | step   83100  loss 29.00883  lr 2.00e-04  236.2 ms/step  elapsed 330.8 min
+2026-11-18T23:48:09Z [eps_cosine_vweight] RUNNING | step   84400  loss 24.39355  lr 2.00e-04  232.1 ms/step  elapsed 335.7 min
+2026-11-18T23:53:10Z [eps_cosine_vweight] RUNNING | step   85700  loss 24.04230  lr 2.00e-04  225.8 ms/step  elapsed 340.9 min
+2026-11-18T23:58:13Z [eps_cosine_vweight] RUNNING | step   87000  loss 21.18033  lr 2.00e-04  227.9 ms/step  elapsed 345.9 min
+2026-11-19T00:03:17Z [eps_cosine_vweight] RUNNING | step   88300  loss 26.57465  lr 2.00e-04  229.2 ms/step  elapsed 350.9 min
+2026-11-19T00:08:21Z [eps_cosine_vweight] RUNNING | step   89700  loss 18.35461  lr 2.00e-04  227.0 ms/step  elapsed 356.2 min
+2026-11-19T00:13:25Z [eps_cosine_vweight] RUNNING | step   90900  loss 46.94905  lr 2.00e-04  228.3 ms/step  elapsed 361.0 min
+2026-11-19T00:18:29Z [eps_cosine_vweight] RUNNING | step   92300  loss 17.25391  lr 2.00e-04  227.5 ms/step  elapsed 366.3 min
+2026-11-19T00:23:32Z [eps_cosine_vweight] RUNNING | step   93600  loss 13.90669  lr 2.00e-04  228.3 ms/step  elapsed 371.2 min
+2026-11-19T00:28:36Z [eps_cosine_vweight] RUNNING | step   94900  loss 21.29589  lr 2.00e-04  224.9 ms/step  elapsed 376.1 min
+2026-11-19T00:33:40Z [eps_cosine_vweight] RUNNING | step   96200  loss 16.32178  lr 2.00e-04  223.7 ms/step  elapsed 381.2 min
+2026-11-19T00:38:44Z [eps_cosine_vweight] RUNNING | step   97600  loss 17.13928  lr 2.00e-04  225.4 ms/step  elapsed 386.5 min
+2026-11-19T00:43:48Z [eps_cosine_vweight] RUNNING | step   98900  loss 12.81440  lr 2.00e-04  225.7 ms/step  elapsed 391.4 min
+2026-11-19T00:48:51Z [eps_cosine_vweight] DONE | == 2026-11-19T00:48:13Z exit status DONE ==
+2026-11-19T00:48:51Z [eps_cosine_vweight] training DONE
+{
+  "id": "4d3214672f59dba9",
+  "name": "ece661-grp-20d1-21cbc1642901-c7edf4",
+  "state": "deleting",
+  "detail": "Deletion requested, awaiting provider confirmation."
+}
+2026-11-19T00:49:58Z eps_cosine_vweight 4d3214672f59dba9 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  ended        7.1    19.22  2026-11-19T01:42

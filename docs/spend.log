@@ -54,3 +54,10 @@
 2026-11-18T16:59:15Z eps_cosine_vweight START europe-west4-a flex-start Reserves $12.15 has $57.76 left after this, of $150. 
 2026-11-18T17:09:27Z eps_cosine_vweight 97ca355a715cbb06 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:08
 2026-11-18T17:10:29Z eps_cosine_vweight START us-east5-a flex-start Reserves $12.15 has $57.76 left after this, of $150. 
+2026-11-18T17:20:07Z eps_cosine_vweight 414aa5ee9d3bdb17 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:19
+2026-11-18T17:21:09Z eps_cosine_vweight START us-east5-b flex-start Reserves $12.15 has $57.76 left after this, of $150. 
+2026-11-18T17:30:46Z eps_cosine_vweight fecb127eade0989e ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:30
+2026-11-18T17:31:55Z eps_cosine_vweight START southamerica-west1-a flex-start Reserves $12.15 has $45.63 left after this, of $150. 
+2026-11-18T17:42:10Z eps_cosine_vweight e294c815db7ad661 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  failed       0.0     0.00  2026-11-19T02:40
+2026-11-18T17:43:49Z eps_cosine_vweight START europe-west4-a ON-DEMAND Reserves $21.60 has $48.31 left after this, of $150. 
+2026-11-19T00:49:58Z eps_cosine_vweight 4d3214672f59dba9 ece661-grp-20d1-21cbc1642 ct6e-standard-1t  ended        7.1    19.22  2026-11-19T01:42
