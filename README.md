@@ -152,7 +152,7 @@ should only be compared with each other. Raw numbers: `docs/results/{fid,drift,x
 | x0_cosine          | 43.38           | 31.32           | 26.28           | 25.16            | 6.48       | 7.01       | 7.15       | 7.15        |
 | v_linear           | 32.91           | 25.20           | 21.61           | 19.86            | 7.01       | 7.29       | 7.37       | 7.42        |
 | v_cosine           | 25.58           | 16.47           | 12.96           | 11.85            | 7.28       | 7.68       | 7.90       | 7.99        |
-| eps_cosine_vweight | 134.97          | -               | -               | -                | 5.06       | -          | -          | -           |
+| eps_cosine_vweight | 134.97          | 57.29           | 35.30           | 29.70            | 5.06       | 7.20       | 7.11       | 7.20        |
 | cfg_eps_cosine     | 42.63           | 22.78           | 15.06           | 13.09            | 7.79       | 8.25       | 8.51       | 8.62        |
 
 **Trajectory drift** vs DDIM-1000 from the same noise (512 images, seed 0): mean per-image MSE in [-1,1] pixel space / mean LPIPS (AlexNet).
@@ -226,6 +226,15 @@ the `_w{0,2,5}` grids): `out = uncond + (1 + w) * (cond - uncond)`, applied to t
 timesteps, the unconditional pass using the learned null class. So **w = 0 is the plain conditional model** (no guidance, no
 unconditional pass needed) and **w = 1 is `2 * cond - uncond`**, i.e. Ho & Salimans's w = 1, which equals "guidance scale 2" in the
 `s * cond - (s - 1) * uncond` convention used by Imagen / Stable Diffusion (s = 1 + w).
+
+Reading `eps_cosine_vweight` (eps network trained with exactly the v loss, otherwise identical to `eps_cosine`): it lands near
+neither reference model but below both, FID-10k 134.97 / 57.29 / 35.30 / 29.70 at DDIM-10/20/50/100 vs 47.71 / 25.69 / 17.19 / 14.88
+(eps_cosine) and 25.58 / 16.47 / 12.96 / 11.85 (v_cosine). The identical objective ends at 22.0 for the eps network and 0.107 for the v
+network, because the eps network cannot drive its error at t >= 995 below ~1.5e-5 (raw x0 error at t=999: 6.0e3 vs 1.8e4 for eps_cosine
+and 0.25 for v_cosine), so the 4e8x-weighted last timesteps dominate the loss. Its x0 error for t <= 950 equals eps_cosine's, yet the
+samples are blurrier and less saturated (2x the LPIPS drift at DDIM-10, 0.137 vs 0.070). Conclusion: the v target's advantage is the
+parameterisation (predicting a bounded quantity, never dividing by alpha_t), not the implicit loss weighting, and applying that
+weighting to an eps network hurts at every budget. Details and caveats in `docs/RESULTS.md`, finding 5.
 
 ## Spend (actual charges from `ece661 compute list`, flex-start v6e-1 at $1.35/h)
 

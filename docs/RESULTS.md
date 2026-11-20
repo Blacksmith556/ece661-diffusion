@@ -39,7 +39,7 @@ s = 1 + w).
 | x0_cosine          | 43.38           | 31.32           | 26.28           | 25.16            | 6.48       | 7.01       | 7.15       | 7.15        |
 | v_linear           | 32.91           | 25.20           | 21.61           | 19.86            | 7.01       | 7.29       | 7.37       | 7.42        |
 | v_cosine           | 25.58           | 16.47           | 12.96           | 11.85            | 7.28       | 7.68       | 7.90       | 7.99        |
-| eps_cosine_vweight | 134.97          | -               | -               | -                | 5.06       | -          | -          | -           |
+| eps_cosine_vweight | 134.97          | 57.29           | 35.30           | 29.70            | 5.06       | 7.20       | 7.11       | 7.20        |
 | cfg_eps_cosine     | 42.63           | 22.78           | 15.06           | 13.09            | 7.79       | 8.25       | 8.51       | 8.62        |
 
 **Trajectory drift** vs DDIM-1000 from the same noise (512 images, seed 0): mean per-image MSE in [-1,1] pixel space / mean LPIPS (AlexNet).
@@ -93,7 +93,8 @@ s = 1 + w).
 
 ## Key plots
 
-- `docs/figs/summary/fid_vs_steps.png`: FID-10k and IS vs DDIM steps, all models (colour = target, dashed = cosine).
+- `docs/figs/summary/fid_vs_steps.png`: FID-10k and IS vs DDIM steps, all models (colour = target, dashed = cosine,
+  dash-dot = eps_cosine_vweight, dotted = cfg_eps_cosine at w = 0).
 - `docs/figs/summary/drift.png`: trajectory drift (MSE and LPIPS vs DDIM-1000) vs steps, log-log.
 - `docs/figs/summary/x0err.png`: per-timestep x0-estimate error on 2000 test images, clipped (left) and raw (right, log).
 - `docs/figs/<model>/latest_ddim{10,20,50,100}.png`, `latest_ddpm1000.png`: 8x8 grids from the same noise for every model.
@@ -129,10 +130,25 @@ s = 1 + w).
    0.96, 0.99, 0.99, 0.99 and IS peaks at w = 3 (9.18). The conditional model at w = 0 already beats the unconditional
    eps_cosine (14.68 vs 17.19 at DDIM-50), and w = 1 beats the best unconditional model (v_cosine, 12.96).
 
-5. **Loss weighting vs parameterisation (eps_cosine_vweight): pending.** The run trains the eps network with exactly the v
-   loss (eps MSE x 1/alpha_t^2; unit test in tests/test_train.py). If it matches v_cosine, the v target's advantage is the
-   implicit loss weighting; if it stays close to eps_cosine or trains worse, the advantage is the parameterisation (the v
-   network never divides by alpha_t, whereas the weighted eps loss puts 4e8x weight on t = 999). Numbers will be added here.
+5. **The v advantage is the parameterisation, not the loss weighting: an eps network trained with the v loss is worse than
+   both (eps_cosine_vweight).** The run trains the eps network with exactly the v loss (eps MSE x 1/alpha_t^2; the unit test
+   in tests/test_train.py checks equality with the v loss on random inputs incl. t = 999) and is otherwise identical to
+   eps_cosine. It lands near neither reference: FID-10k 134.97 / 57.29 / 35.30 / 29.70 at DDIM-10/20/50/100, vs
+   47.71 / 25.69 / 17.19 / 14.88 for eps_cosine and 25.58 / 16.47 / 12.96 / 11.85 for v_cosine (IS 5.06 -> 7.20, vs
+   7.18 -> 8.28 and 7.28 -> 7.99); at 100 steps it is 2x worse than eps_cosine and at the level of x0_cosine (25.16).
+   The same objective ends at 22.0 (mean of the last 50 log points) for the eps network and 0.107 for the v network: the
+   eps network cannot push its eps error at t >= 995 below ~1.5e-5 (raw x0 error at t = 999 is 6.0e3, vs 1.8e4 for
+   eps_cosine and 0.25 for v_cosine), so the loss stays dominated by the last few timesteps (weight 4e8 at t = 999). The
+   weighting does pull the model toward v in the t = 980-998 band (raw x0 MSE at t = 998: 6.3 vs 18.6 for eps_cosine, 0.25
+   for v_cosine) while leaving the x0 error at t <= 950 identical to eps_cosine (0.0040 vs 0.0038 at t = 100, 0.187 vs
+   0.190 at t = 950); yet its samples are visibly blurrier and less saturated (docs/figs/eps_cosine_vweight/ vs
+   docs/figs/eps_cosine/), with 2x the LPIPS drift at DDIM-10 (0.137 vs 0.070) at a similar MSE drift (0.075 vs 0.082).
+   Three readings: (a) the v target's gain comes from predicting a bounded quantity that never has to be divided by
+   alpha_t, not from the implicit per-timestep weighting; (b) putting the v weighting on an eps network is harmful at every
+   sampling budget, so "v = eps + reweighting" is wrong as a training recipe even though it is an identity for the loss;
+   (c) the per-timestep x0 MSE on real test images does not predict sample quality here (the two eps models are
+   indistinguishable on it for t <= 950 while their FIDs differ 2-3x), so it is a diagnostic of the t -> T failure only.
+   Caveat: one seed per model; FID-10k gaps of 1-2 points are within noise, these are 15-90 points.
 
 ## Cost
 
