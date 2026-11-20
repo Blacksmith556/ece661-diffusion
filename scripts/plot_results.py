@@ -1,4 +1,4 @@
-"""Summary plots across models from docs/results/*.json -> docs/figs/summary/{fid_vs_steps,drift,x0err}.png
+"""Summary plots across models from docs/results/*.json -> docs/figs/summary/{fid_vs_steps,drift,x0err,cfg_sweep}.png
     python scripts/plot_results.py
 Encoding: colour = prediction target (eps blue, x0 orange, v aqua), line style = schedule (linear solid, cosine dashed;
 eps_cosine_vweight dash-dot, cfg_eps_cosine dotted).
@@ -42,8 +42,41 @@ def line(ax, d, xs, ys):
             markerfacecolor="white", markeredgewidth=1.5, label=d["name"])
 
 
+CFG_CONVENTION = ("out = uncond + (1 + w) (cond - uncond)   (diffusion/samplers.py: cfg_wrap)\n"
+                  "w = 0: plain conditional model;  w = 1: 2 cond - uncond (Ho & Salimans w = 1, 'guidance scale 2' elsewhere)")
+
+
+def plot_cfg_sweep(d, out):
+    """FID-10k, IS and classifier accuracy vs the guidance scale w from docs/results/cfg_sweep.json.
+    The x axis states the CFG formula so the meaning of w = 0 and w = 1 is never ambiguous. Returns the figure."""
+    ws = [r["scale"] for r in d["scales"]]
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.3))
+    n = d["n"] // 1000
+    for ax, key, ylab, title in ((axes[0], "fid", f"FID-{n}k (lower is better)", f"FID-{n}k vs guidance scale"),
+                                 (axes[1], "is_mean", "Inception score (higher is better)", "IS vs guidance scale"),
+                                 (axes[2], "accuracy", "ResNet-20 accuracy on samples", "Class fidelity vs guidance scale")):
+        ax.plot(ws, [r[key] for r in d["scales"]], "-", color=COLOR["eps"], linewidth=1.8, marker="o", markersize=5,
+                markerfacecolor="white", markeredgewidth=1.5, label=d["name"])
+        style(ax, "guidance scale w", ylab, title)
+        ax.set_xticks(ws)
+    best = min(d["scales"], key=lambda r: r["fid"])
+    axes[0].annotate(f"min {best['fid']:.2f} at w = {best['scale']:g}", (best["scale"], best["fid"]),
+                     xytext=(8, 10), textcoords="offset points", fontsize=9, color=INK)
+    if d.get("classifier_test_acc"):
+        axes[2].axhline(d["classifier_test_acc"], color=AXIS, linewidth=1, linestyle="--")
+        axes[2].annotate(f"real test images: {d['classifier_test_acc']:.3f}", (ws[0], d["classifier_test_acc"]),
+                         xytext=(4, -12), textcoords="offset points", fontsize=8.5, color=INK)
+    axes[1].set_xlabel("guidance scale w\n" + CFG_CONVENTION, color=INK, fontsize=8.5)
+    fig.suptitle(f"CFG sweep: {d['name']}, DDIM-{d['steps']}, {n}k samples with balanced labels", color=INK, x=0.01, ha="left")
+    fig.tight_layout(); fig.savefig(out, dpi=150)
+    return fig
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
+    sweep = os.path.join(ROOT, "docs", "results", "cfg_sweep.json")
+    if os.path.exists(sweep):
+        plt.close(plot_cfg_sweep(json.load(open(sweep)), os.path.join(OUT, "cfg_sweep.png")))
     fid = load("fid")
     if fid:
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))

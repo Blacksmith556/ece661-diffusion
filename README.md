@@ -129,7 +129,11 @@ uses `1/alpha_t^2`, the one that equals the v loss, and `tests/test_train.py::te
 this on random inputs including t=999. Under the cosine schedule abar_999 = 2.4e-9, so the weight reaches 4e8 and the loss is dominated
 by the last ~10 timesteps (the same is true of the v loss, but the v network does not have to divide by alpha_t); a 600-step local GPU
 pilot was stable (loss 5.5e5 -> 6.9e4 during warmup, no NaN). The run separates "v-style loss weighting" from "v-parameterisation".
-Launched on flex 2026-11-18 16:58 UTC with a 1 h capacity limit before falling back to on-demand (Kuo's OK, 2026-11-18).
+Launched on flex 2026-11-18 16:58 UTC with a 1 h capacity limit before falling back to on-demand (Kuo's OK, 2026-11-18): no flex
+capacity in any of the five zones (four reservations failed at $0, see `docs/spend.log`), so it ran **on-demand** in europe-west4-a
+from 17:43 UTC. Finished 2026-11-19 00:48 UTC: 100k steps from step 0, final weighted loss 23.8 (mean of the last 50 log points 22.0;
+the v_cosine loss, the same quantity for the v network, ends at 0.107), 6.6 h of training at 0.23 s/step; session total 7.1 h,
+**$19.22**. Deliverables in `docs/figs/eps_cosine_vweight/`. See "Reading eps_cosine_vweight" below.
 
 ## Results so far
 
@@ -217,6 +221,12 @@ test accuracy, `eval/train_classifier.py`): FID-10k is U-shaped in the guidance 
 and 25.04 at w=5), while classifier accuracy on the generated images rises monotonically from 0.80 (w=0) to 0.99 (w=5) and IS peaks at
 w=3. Guidance trades diversity for class fidelity; the FID-optimal scale is far below the accuracy-optimal one.
 
+**CFG convention** (`diffusion/samplers.py::cfg_wrap`, the same w everywhere in this repo: tables, `docs/figs/summary/cfg_sweep.png`,
+the `_w{0,2,5}` grids): `out = uncond + (1 + w) * (cond - uncond)`, applied to the network output (eps) with w constant across
+timesteps, the unconditional pass using the learned null class. So **w = 0 is the plain conditional model** (no guidance, no
+unconditional pass needed) and **w = 1 is `2 * cond - uncond`**, i.e. Ho & Salimans's w = 1, which equals "guidance scale 2" in the
+`s * cond - (s - 1) * uncond` convention used by Imagen / Stable Diffusion (s = 1 + w).
+
 ## Spend (actual charges from `ece661 compute list`, flex-start v6e-1 at $1.35/h)
 
 | model        | session h | charged $ | note                                   |
@@ -229,8 +239,8 @@ w=3. Guidance trades diversity for class fidelity; the FID-optimal scale is far 
 | x0_linear    | 6.7       | 8.99      |                                        |
 | v_linear     | 6.8       | 9.20      | flex, after ~2 h of exhausted-pool retries (failed reservations charged $0) |
 | cfg_eps_cosine | 6.8     | 18.26     | **on-demand** ($2.70/h), 2026-11-13 19:15 -> 2026-11-14 02:00 UTC |
-| eps_cosine_vweight |     |           | launched 2026-11-18 16:58 UTC on flex (first zone's reservation failed at $0); expected ~$9 flex / ~$18 if on-demand |
-| **total**    |           | **76.36** | charged so far, of the $150 cap shown by the CLI (~$86-95 expected after eps_cosine_vweight) |
+| eps_cosine_vweight | 7.1 | 19.22     | **on-demand** ($2.70/h), 2026-11-18 17:43 -> 2026-11-19 00:50 UTC, after 1 h without flex capacity in any zone (four failed reservations charged $0) |
+| **total**    |           | **95.58** | final; all sessions ended, nothing reserved (`ece661 compute list`, 2026-11-19). No further TPU spend. |
 
 Per-session lines (reservation and final charge) are appended automatically to `docs/spend.log`.
 
@@ -243,8 +253,8 @@ Per-session lines (reservation and final charge) are appended automatically to `
 - [x] Phase 3: trajectory drift, per-timestep x0 error for all six; summary plots in docs/figs/summary/
 - [x] Phase 4: CFG model trained (on-demand, $18.26), ResNet-20 classifier (89.8% test acc), guidance sweep w = 0, 0.5, 1, 2, 3, 5
 - [x] Sampling-only DDIM grid ablation (linspace from 999 / trailing / linspace from 980) on eps_cosine and v_cosine
-- [ ] eps_cosine_vweight (eps target + v-equivalent loss weighting): training since 2026-11-18; then the standard eval
-- [ ] docs/RESULTS.md (final tables, key plots, findings) and AI_USE.md final pass
+- [x] eps_cosine_vweight (eps target + v-equivalent loss weighting): trained on-demand 2026-11-18/19, standard eval done
+- [x] docs/RESULTS.md (final tables, key plots, findings) and AI_USE.md final pass
 
 ## References
 

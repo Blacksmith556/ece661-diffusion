@@ -13,12 +13,18 @@ checkpoint, seed 0, DDIM with eta = 0 and x0_hat clipped to [-1,1] for every mod
 | eps_linear, eps_cosine | eps | linear / cosine | study grid |
 | x0_linear, x0_cosine | x0 | linear / cosine | study grid |
 | v_linear, v_cosine | v | linear / cosine | study grid |
-| eps_cosine_vweight | eps | cosine | eps loss weighted by 1/alpha_t^2 (= the v loss); **training since 2026-11-18, results pending** |
+| eps_cosine_vweight | eps | cosine | eps loss weighted by 1/alpha_t^2 (= the v loss of the implied v network); otherwise identical to eps_cosine |
 | cfg_eps_cosine | eps | cosine | class-conditional, label dropout 0.1, classifier-free guidance at sampling time |
 
 Shared setup (configs/_base.yaml): U-Net 14.5M params (base 96, ch_mult 1-2-2, attention at 16x16, dropout 0.1), T = 1000,
 Adam 2e-4 with 5k warmup, batch 128, grad clip 1.0, 100k steps, fp32 eager PyTorch/XLA on one TPU v6e-1 (~6.4 h per model).
 DDIM timesteps: `round(linspace(999, 0, steps))`, i.e. the first network evaluation is at t = 999 for every model.
+
+CFG convention (`diffusion/samplers.py::cfg_wrap`; the same w in the sweep table, `docs/figs/summary/cfg_sweep.png` and the
+`_w{0,2,5}` grids): `out = uncond + (1 + w) * (cond - uncond)` on the eps output, w constant across timesteps, the unconditional
+pass using the learned null class. **w = 0 is the plain conditional model** (no guidance) and **w = 1 is `2 * cond - uncond`**
+(Ho & Salimans's w = 1, which is "guidance scale 2" in the `s * cond - (s - 1) * uncond` convention of Imagen / Stable Diffusion,
+s = 1 + w).
 
 ## Tables
 
@@ -92,6 +98,7 @@ DDIM timesteps: `round(linspace(999, 0, steps))`, i.e. the first network evaluat
 - `docs/figs/summary/x0err.png`: per-timestep x0-estimate error on 2000 test images, clipped (left) and raw (right, log).
 - `docs/figs/<model>/latest_ddim{10,20,50,100}.png`, `latest_ddpm1000.png`: 8x8 grids from the same noise for every model.
 - `docs/figs/<model>/loss.png`: training loss curves (losses are in different units across targets; not comparable between targets).
+- `docs/figs/summary/cfg_sweep.png`: FID-10k, IS and ResNet-20 accuracy vs guidance scale w (convention printed on the axis).
 - `docs/figs/cfg_eps_cosine/latest_ddim50_w{0,2,5}.png`: guidance grids, one row per class, w = 0 / 2 / 5.
 
 ## Findings
@@ -131,4 +138,5 @@ DDIM timesteps: `round(linspace(999, 0, steps))`, i.e. the first network evaluat
 
 Actual charges (`docs/spend.log`, `ece661 compute list`): pilot $1.19; eps_cosine $9.74; x0_cosine $10.01; v_cosine $10.01;
 eps_linear $8.96; x0_linear $8.99; v_linear $9.20 (all flex-start, $1.35/h); cfg_eps_cosine $18.26 (on-demand, $2.70/h, after
-flex capacity was unavailable for two days). **Total $76.36** before eps_cosine_vweight (expected ~$9 on flex, ~$18 on-demand).
+flex capacity was unavailable for two days); eps_cosine_vweight $19.22 (on-demand, after 1 h without flex capacity in any zone,
+2026-11-18/19). **Total $95.58**, final: every session has ended and nothing is reserved (`ece661 compute list`, 2026-11-19).
