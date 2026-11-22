@@ -1,4 +1,4 @@
-"""Summary plots across models from docs/results/*.json -> docs/figs/summary/{fid_vs_steps,drift,x0err,cfg_sweep}.png
+"""Summary plots across models from docs/results/*.json -> docs/figs/summary/{fid_vs_steps,drift,x0err,cfg_sweep,grids_ddim10}.{png,pdf}
     python scripts/plot_results.py
 Encoding: colour = prediction target (eps blue, x0 orange, v aqua), line style = schedule (linear solid, cosine dashed;
 eps_cosine_vweight dash-dot, cfg_eps_cosine dotted).
@@ -37,6 +37,22 @@ def style(ax, xlabel, ylabel, title):
     ax.tick_params(colors=INK)
 
 
+def save_both(fig, stem):
+    """Write <stem>.png (for the README) and <stem>.pdf (vector, for LaTeX)."""
+    fig.savefig(stem + ".png", dpi=150); fig.savefig(stem + ".pdf")
+
+
+def plot_grid_comparison(items, stem):
+    """Side-by-side sample grids: items = [(title, png_path), ...] -> <stem>.png/.pdf. Returns the figure."""
+    from PIL import Image
+    fig, axes = plt.subplots(1, len(items), figsize=(4.2 * len(items), 4.5))
+    for ax, (title, path) in zip(axes if len(items) > 1 else [axes], items):
+        ax.imshow(Image.open(path), interpolation="nearest"); ax.set_title(title, color=INK, loc="left", fontsize=11)
+        ax.set_axis_off()
+    fig.tight_layout(); save_both(fig, stem)
+    return fig
+
+
 def line(ax, d, xs, ys):
     ax.plot(xs, ys, ls(d), color=COLOR[d["target"]], linewidth=1.8, marker="o", markersize=5,
             markerfacecolor="white", markeredgewidth=1.5, label=d["name"])
@@ -68,7 +84,7 @@ def plot_cfg_sweep(d, out):
                          xytext=(4, -12), textcoords="offset points", fontsize=8.5, color=INK)
     axes[1].set_xlabel("guidance scale w\n" + CFG_CONVENTION, color=INK, fontsize=8.5)
     fig.suptitle(f"CFG sweep: {d['name']}, DDIM-{d['steps']}, {n}k samples with balanced labels", color=INK, x=0.01, ha="left")
-    fig.tight_layout(); fig.savefig(out, dpi=150)
+    fig.tight_layout(); save_both(fig, os.path.splitext(out)[0])
     return fig
 
 
@@ -89,7 +105,7 @@ def main():
         style(axes[1], "DDIM steps", "Inception score (higher is better)", "IS vs sampling budget")
         for ax in axes: ax.set_xscale("log"); ax.set_xticks([10, 20, 50, 100]); ax.set_xticklabels(["10", "20", "50", "100"])
         axes[0].legend(frameon=False, fontsize=9)
-        fig.tight_layout(); fig.savefig(os.path.join(OUT, "fid_vs_steps.png"), dpi=150); plt.close(fig)
+        fig.tight_layout(); save_both(fig, os.path.join(OUT, "fid_vs_steps")); plt.close(fig)
     drift = load("drift")
     if drift:
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))
@@ -102,7 +118,7 @@ def main():
         for ax in axes:
             ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xticks([10, 20, 50, 100]); ax.set_xticklabels(["10", "20", "50", "100"])
         axes[0].legend(frameon=False, fontsize=9)
-        fig.tight_layout(); fig.savefig(os.path.join(OUT, "drift.png"), dpi=150); plt.close(fig)
+        fig.tight_layout(); save_both(fig, os.path.join(OUT, "drift")); plt.close(fig)
     x0 = load("x0err")
     if x0:
         fig, axes = plt.subplots(1, 2, figsize=(10, 4))
@@ -116,7 +132,10 @@ def main():
         style(axes[1], "timestep t", "MSE of raw x0 estimate (log)", "x0 error per timestep, raw")
         axes[0].set_yscale("log"); axes[1].set_yscale("log")
         axes[0].legend(frameon=False, fontsize=9)
-        fig.tight_layout(); fig.savefig(os.path.join(OUT, "x0err.png"), dpi=150); plt.close(fig)
+        fig.tight_layout(); save_both(fig, os.path.join(OUT, "x0err")); plt.close(fig)
+    grids = [(n, os.path.join(ROOT, "docs", "figs", n, "latest_ddim10.png")) for n in ("eps_cosine", "v_cosine", "eps_cosine_vweight")]
+    if all(os.path.exists(p) for _, p in grids):
+        plt.close(plot_grid_comparison([(f"{n}  (DDIM-10, seed 0)", p) for n, p in grids], os.path.join(OUT, "grids_ddim10")))
     print("wrote", OUT)
 
 

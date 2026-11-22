@@ -23,3 +23,24 @@ def test_plot_cfg_sweep_plots_every_scale(tmp_path):
     fig = plot_cfg_sweep(d, str(tmp_path / "s.png"))
     xs = sorted(set(float(v) for ax in fig.axes for ln in ax.get_lines() for v in ln.get_xdata()))
     assert xs == [r["scale"] for r in d["scales"]]
+
+
+def test_save_both_writes_png_and_pdf(tmp_path):
+    import matplotlib.pyplot as plt
+    from scripts.plot_results import save_both
+    fig, ax = plt.subplots(); ax.plot([1, 2], [3, 4])
+    save_both(fig, str(tmp_path / "f"))
+    assert (tmp_path / "f.png").stat().st_size > 1000 and (tmp_path / "f.pdf").stat().st_size > 500
+
+
+def test_grid_comparison_panels_labelled_and_written(tmp_path):
+    import numpy as np
+    from PIL import Image
+    from scripts.plot_results import plot_grid_comparison
+    paths = []
+    for i, name in enumerate(["a", "b", "c"]):
+        p = tmp_path / f"{name}.png"
+        Image.fromarray(np.full((16, 16, 3), 40 * i, dtype=np.uint8)).save(p); paths.append((name, str(p)))
+    fig = plot_grid_comparison(paths, str(tmp_path / "grids"))
+    assert [ax.get_title(loc="left") for ax in fig.axes] == ["a", "b", "c"]
+    assert (tmp_path / "grids.png").exists() and (tmp_path / "grids.pdf").exists()

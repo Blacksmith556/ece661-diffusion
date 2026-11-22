@@ -83,7 +83,8 @@ bash scripts/ablation_spacing.sh eps_cosine v_cosine   # -> docs/results/ablatio
 # Phase 4: ResNet-20 classifier (local GPU, ~91% test acc), then the CFG guidance sweep at DDIM-50
 python eval/train_classifier.py --epochs 30 --out checkpoints/resnet20.pt
 python eval/cfg_sweep.py --ckpt checkpoints/cfg_eps_cosine/latest.pt --clf checkpoints/resnet20.pt --scales 0,0.5,1,2,3,5 --steps 50 --n 10000 --out docs/results/cfg_sweep.json
-python scripts/results_tables.py && python scripts/plot_results.py   # README tables + docs/figs/summary/*.png
+python scripts/audit_results.py                                       # every docs/results/*.json complete? (exit 1 if not)
+python scripts/results_tables.py && python scripts/plot_results.py   # README tables + docs/figs/summary/*.{png,pdf} (pdf = vector, for LaTeX)
 ```
 
 Run notes: `eps_cosine` (first model) resumed from the 2k-step pilot checkpoint of the identical config instead of
@@ -232,9 +233,11 @@ neither reference model but below both, FID-10k 134.97 / 57.29 / 35.30 / 29.70 a
 (eps_cosine) and 25.58 / 16.47 / 12.96 / 11.85 (v_cosine). The identical objective ends at 22.0 for the eps network and 0.107 for the v
 network, because the eps network cannot drive its error at t >= 995 below ~1.5e-5 (raw x0 error at t=999: 6.0e3 vs 1.8e4 for eps_cosine
 and 0.25 for v_cosine), so the 4e8x-weighted last timesteps dominate the loss. Its x0 error for t <= 950 equals eps_cosine's, yet the
-samples are blurrier and less saturated (2x the LPIPS drift at DDIM-10, 0.137 vs 0.070). Conclusion: the v target's advantage is the
-parameterisation (predicting a bounded quantity, never dividing by alpha_t), not the implicit loss weighting, and applying that
-weighting to an eps network hurts at every budget. Details and caveats in `docs/RESULTS.md`, finding 5.
+samples are blurrier and less saturated (2x the LPIPS drift at DDIM-10, 0.137 vs 0.070). Conclusion: matching the loss is not enough.
+With the eps parameterisation the v objective is badly conditioned (the weight 1/alpha_t^2 spans eight orders of magnitude under
+cosine, 1 to 4e8), so the eps network cannot reduce its error near t = T; the v parameterisation (a bounded prediction, never divided
+by alpha_t) is what makes this objective trainable. Applying the weighting alone to an eps network hurts at every budget. Single seed
+per model. Details and caveats in `docs/RESULTS.md`, finding 5.
 
 ## Spend (actual charges from `ece661 compute list`, flex-start v6e-1 at $1.35/h)
 
