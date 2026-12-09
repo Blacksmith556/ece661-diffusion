@@ -1,0 +1,14 @@
+# Numbers allowed in the prose that are not measured results: one per line, value then the reason.
+2e-4      # learning rate (configs/_base.yaml)
+0.9999    # EMA decay (configs/_base.yaml)
+0.1       # dropout and CFG label dropout (configs/_base.yaml, configs/cfg.yaml)
+1.0       # gradient clip (configs/_base.yaml)
+0.008     # cosine schedule offset s (Nichol & Dhariwal 2021)
+0.999     # cosine schedule beta clip
+1e-4      # linear schedule beta_1 (Ho et al. 2020)
+0.02      # linear schedule beta_T (Ho et al. 2020)
+14.5      # U-Net parameters in millions (derived unet_params_M, rounded)
+6.4       # training hours per model on one TPU v6e-1 (README run notes)
+6.5       # training hours per model, as rounded in the brief
+0.5       # a guidance scale in the sweep (also appears in cfg_sweep.json as 0.5)
+1.5e-5    # eps MSE of eps_cosine_vweight for t >= 995 (docs/RESULTS.md finding 5, from the training diagnostics)

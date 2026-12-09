@@ -1,0 +1,57 @@
+\section{Methodology}
+\label{sec:method}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, node distance=3mm and 4mm,
+      box/.style={draw, rounded corners=1.5pt, align=center, inner sep=2.5pt, minimum height=5.5mm},
+      arr/.style={-{Latex[length=1.6mm]}, thick}]
+    \node[box] (xt) {$x_t$};
+    \node[box, right=of xt, fill=black!5] (net) {U-Net\\$(x_t, t)$};
+    \node[box, right=of net] (out) {output\\$\hat\varepsilon$ or $\hat{x}_0$ or $\hat v$};
+    \node[box, below=of out] (conv) {convert to\\$(\hat{x}_0, \hat\varepsilon)$};
+    \node[box, left=of conv] (clip) {clip $\hat{x}_0$ to $[-1,1]$,\\re-derive $\hat\varepsilon$};
+    \node[box, left=of clip, fill=black!5] (step) {shared DDIM\\step $\to x_{t'}$};
+    \draw[arr] (xt) -- (net); \draw[arr] (net) -- (out); \draw[arr] (out) -- (conv);
+    \draw[arr] (conv) -- (clip); \draw[arr] (clip) -- (step);
+    \draw[arr] (step.west) -- ++(-2mm,0) |- (xt.west);
+  \end{tikzpicture}
+  \caption{One sampling step, identical for all models. The network predicts $\varepsilon$, $x_0$ or $v$; the output is converted to $(\hat{x}_0, \hat\varepsilon)$ with Eq.~\eqref{eq:convert}, $\hat{x}_0$ is clipped and $\hat\varepsilon$ re-derived, and only then does the DDIM update run. The target changes nothing after the conversion.}
+  \label{fig:pipeline}
+\end{figure}
+
+\textbf{Forward process.} With $\bar\alpha_t = \prod_{s \le t}(1 - \beta_s)$, $\alpha_t = \sqrt{\bar\alpha_t}$ and $\sigma_t = \sqrt{1 - \bar\alpha_t}$, a noisy image at timestep $t \in \{0, \dots, 999\}$ is
+\begin{equation}
+  x_t = \alpha_t x_0 + \sigma_t \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, I).
+  \label{eq:forward}
+\end{equation}
+The linear schedule \cite{ho2020ddpm} uses $\beta_t$ from $10^{-4}$ to $0.02$; the cosine schedule \cite{nichol2021improved} sets $\bar\alpha_t = f(t)/f(0)$ with $f(t) = \cos^2\!\big(\tfrac{t/T + s}{1 + s}\cdot\tfrac{\pi}{2}\big)$, $s = 0.008$, and clips $\beta_t \le 0.999$. The two schedules end very differently: $\bar\alpha_{999} = 4.0 \times 10^{-5}$ under the linear schedule but $2.4 \times 10^{-9}$ under the cosine schedule, so $\alpha_{999} = 6.4 \times 10^{-3}$ against $4.9 \times 10^{-5}$. This number is the key to Section~\ref{sec:mech}.
+
+\textbf{Three targets and their conversions.} The network output is read as $\varepsilon$, $x_0$ or $v = \alpha_t \varepsilon - \sigma_t x_0$ \cite{salimans2022progressive}, and the loss is the plain mean squared error to that target with $t$ drawn uniformly. Everything downstream consumes only $(\hat{x}_0, \hat\varepsilon)$, obtained from the output and Eq.~\eqref{eq:forward}:
+\begin{equation}
+  \begin{aligned}
+    \varepsilon\text{-pred:}\;& \hat{x}_0 = (x_t - \sigma_t \hat\varepsilon)/\alpha_t, \\
+    x_0\text{-pred:}\;& \hat\varepsilon = (x_t - \alpha_t \hat{x}_0)/\sigma_t, \\
+    v\text{-pred:}\;& \hat{x}_0 = \alpha_t x_t - \sigma_t \hat v,\quad \hat\varepsilon = \sigma_t x_t + \alpha_t \hat v.
+  \end{aligned}
+  \label{eq:convert}
+\end{equation}
+Only the $\varepsilon$ conversion divides by $\alpha_t$. Near $t = T$ this division multiplies any error in $\hat\varepsilon$ by $1/\alpha_t$, which is about $2 \times 10^{4}$ at $t = 999$ under the cosine schedule. The $x_0$ and $v$ conversions never divide by a small number.
+
+\textbf{Network.} All models use the same U-Net \cite{ronneberger2015unet, ho2020ddpm}: base width 96, channel multipliers $(1, 2, 2)$, two residual blocks per level, self-attention at the $16 \times 16$ level, dropout 0.1, 14.5M parameters. The timestep enters through a sinusoidal embedding followed by a two-layer MLP, added inside every residual block. The conditional model adds a learned class embedding with an extra null token. We keep an exponential moving average (EMA) of the weights with decay 0.9999 and sample from the EMA weights.
+
+\textbf{One shared sampler.} Fig.~\ref{fig:pipeline} shows one step. The output is converted with Eq.~\eqref{eq:convert}, $\hat{x}_0$ is clipped to $[-1, 1]$ for every target, $\hat\varepsilon$ is re-derived from the clipped $\hat{x}_0$, and the DDIM update \cite{song2021ddim} with $\eta = 0$ moves from $t$ to the next grid point $t'$:
+\begin{equation}
+  x_{t'} = \alpha_{t'} \hat{x}_0 + \sigma_{t'} \hat\varepsilon .
+  \label{eq:ddim}
+\end{equation}
+The $k$-step grid is $\mathrm{round}(\mathrm{linspace}(999, 0, k))$, so every model makes its first network call at $t = 999$ and its last at $t = 0$. The ancestral DDPM sampler with 1000 steps and the posterior variance is used only for the reference grids in the supplement; the drift metric uses DDIM with 1000 steps as its reference.
+
+\textbf{Classifier-free guidance.} The conditional model is trained with label dropout 0.1 (the label is replaced by the null token). At sampling time the $\varepsilon$ output is
+\begin{equation}
+  \hat\varepsilon = \hat\varepsilon_{\text{uncond}} + (1 + w)\,(\hat\varepsilon_{\text{cond}} - \hat\varepsilon_{\text{uncond}}),
+  \label{eq:cfg}
+\end{equation}
+with $w$ constant over timesteps \cite{ho2021cfg}. $w = 0$ is the plain conditional model and $w = 1$ is $2\hat\varepsilon_{\text{cond}} - \hat\varepsilon_{\text{uncond}}$; this $w$ equals the guidance scale minus one in the convention of Imagen and Stable Diffusion.
+
+\textbf{The $v$-weighted $\varepsilon$ loss.} From Eq.~\eqref{eq:convert}, $\|v - \hat v\|^2 = \|\varepsilon - \hat\varepsilon\|^2 / \alpha_t^2$ for the same $(\hat{x}_0, \hat\varepsilon)$. The run \texttt{eps\_cosine\_vweight} therefore trains the $\varepsilon$ network with the per-sample $\varepsilon$ MSE multiplied by $1/\alpha_t^2 = 1/\bar\alpha_t$, which equals the $v$ loss exactly; a unit test checks the equality on random inputs including $t = 999$. The weight is 1 at $t = 0$ and $4.1 \times 10^{8}$ at $t = 999$ under the cosine schedule. Everything else is identical to \texttt{eps\_cosine}.

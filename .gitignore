@@ -12,3 +12,7 @@ wandb/
 *.npz
 .pytest_cache/
 .cache/
+paper/preview_*.png
+paper/*.log
+paper/*.blg
+paper/*.aux

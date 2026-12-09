@@ -1,0 +1,13 @@
+\begin{tabular}{@{}l l rr@{}}
+\toprule
+model & timestep grid & DDIM-10 & DDIM-20 \\
+\midrule
+\texttt{eps\_cosine} & from $t=999$ (study) & 47.71 / 7.18 & 25.69 / 7.83 \\
+ & trailing & 43.07 / 7.33 & 25.69 / 7.83 \\
+ & from $t=980$ & 16.96 / 7.91 & 13.66 / 8.13 \\
+\midrule
+\texttt{v\_cosine} & from $t=999$ (study) & 25.58 / 7.28 & 16.47 / 7.68 \\
+ & trailing & 24.52 / 7.40 & 17.32 / 7.65 \\
+ & from $t=980$ & 22.62 / 7.48 & 15.89 / 7.69 \\
+\bottomrule
+\end{tabular}

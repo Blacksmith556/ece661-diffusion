@@ -1,0 +1,15 @@
+\begin{tabular}{@{}l p{0.72\linewidth}@{}}
+\toprule
+setting & value \\
+\midrule
+image size & 32x32, 3 channels, scaled to $[-1,1]$ \\
+U-Net & base 96 channels, multipliers (1, 2, 2), 2 residual blocks per level, attention at (16)x(16), dropout 0.1, 14.5M parameters \\
+$T$ & 1000 \\
+batch size & 128 \\
+optimizer & Adam, lr 0.0002, 5000 warm-up steps, gradient clip 1.0 \\
+steps & 100000 \\
+EMA decay & 0.9999 \\
+seed & 0 \\
+precision / device & fp32, one TPU v6e-1 (PyTorch/XLA) \\
+\bottomrule
+\end{tabular}

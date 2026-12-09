@@ -1,0 +1,95 @@
+% Supplementary material. Build: python paper/make_tables.py && tectonic paper/supplementary.tex
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{times}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs,graphicx,url}
+\usepackage[font=small,labelfont=bf]{caption}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+% one sample grid: \panel{model}{budget}{label}
+\newcommand{\panel}[3]{\begin{minipage}{0.19\textwidth}\centering\scriptsize #3\\[1pt]\includegraphics[width=\linewidth]{../docs/figs/#1/latest_#2.png}\end{minipage}}
+% all five budgets of one model: \grids{model}{model with escaped underscores}{description}
+\newcommand{\grids}[3]{\begin{figure}[htbp]\centering
+  \panel{#1}{ddpm1000}{DDPM-1000}\hfill\panel{#1}{ddim100}{DDIM-100}\hfill\panel{#1}{ddim50}{DDIM-50}\hfill\panel{#1}{ddim20}{DDIM-20}\hfill\panel{#1}{ddim10}{DDIM-10}
+  \caption{\texttt{#2}: #3. 64 samples from the same noise (seed 0) with the ancestral DDPM sampler (1000 steps) and DDIM at 100, 50, 20 and 10 steps.}
+  \end{figure}}
+\newcommand{\losspanel}[1]{\begin{minipage}{0.48\textwidth}\centering\includegraphics[width=\linewidth]{../docs/figs/#1/loss.png}\end{minipage}}
+
+\title{Supplementary material: Which Target, Which Schedule? Few-Step DDIM Sampling in a From-Scratch Lightweight Diffusion Model}
+\author{Kuo Yang, ECE 661, Fall 2026, Group 33}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Full tables}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Trajectory drift: mean per-image MSE (pixel space in $[-1,1]$) and LPIPS between the $k$-step DDIM sample and the 1000-step DDIM sample from the same noise, 512 images, seed 0. Lower is closer to the model's own 1000-step solution.}
+  \label{tab:drift}
+  \small\input{tables/tab_drift.tex}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Per-timestep $x_0$ error on 2000 CIFAR-10 test images (seed 0): MSE of the model's $x_0$ estimate after clipping to $[-1,1]$; the unclipped value follows in brackets where it differs by more than 1\%.}
+  \label{tab:x0err}
+  \footnotesize\input{tables/tab_x0err.tex}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Classifier-free guidance sweep on \texttt{cfg\_eps\_cosine} at DDIM-50, 10k samples with balanced labels. Accuracy is a ResNet-20 (test accuracy 0.898) applied to the generated images.}
+  \label{tab:sweep}
+  \small\input{tables/tab_sweep.tex}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Hyperparameters shared by all models (\texttt{configs/\_base.yaml}). The study models differ only in target and schedule; \texttt{cfg\_eps\_cosine} adds 10 classes with label dropout 0.1, and \texttt{eps\_cosine\_vweight} adds the $v$-weighted loss.}
+  \label{tab:hparams}
+  \small\input{tables/tab_hparams.tex}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{TPU v6e-1 charges per run (USD). Flex-start at \$1.35/h for the six study models; \texttt{cfg\_eps\_cosine} and \texttt{eps\_cosine\_vweight} ran on-demand at \$2.70/h after flex capacity was unavailable.}
+  \label{tab:spend}
+  \small\input{tables/tab_spend.tex}
+\end{table}
+
+\clearpage
+\section{Sample grids}
+\grids{eps_linear}{eps\_linear}{$\varepsilon$ target, linear schedule}
+\grids{eps_cosine}{eps\_cosine}{$\varepsilon$ target, cosine schedule}
+\grids{x0_linear}{x0\_linear}{$x_0$ target, linear schedule}
+\grids{x0_cosine}{x0\_cosine}{$x_0$ target, cosine schedule}
+\grids{v_linear}{v\_linear}{$v$ target, linear schedule}
+\grids{v_cosine}{v\_cosine}{$v$ target, cosine schedule}
+\grids{eps_cosine_vweight}{eps\_cosine\_vweight}{$\varepsilon$ target, cosine schedule, $v$-weighted loss}
+\grids{cfg_eps_cosine}{cfg\_eps\_cosine}{class-conditional $\varepsilon$ target, cosine schedule, sampled at $w = 0$}
+
+\begin{figure}[htbp]\centering
+  \begin{minipage}{0.32\textwidth}\centering\scriptsize $w = 0$\\[1pt]\includegraphics[width=\linewidth]{../docs/figs/cfg_eps_cosine/latest_ddim50_w0.png}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering\scriptsize $w = 2$\\[1pt]\includegraphics[width=\linewidth]{../docs/figs/cfg_eps_cosine/latest_ddim50_w2.png}\end{minipage}\hfill
+  \begin{minipage}{0.32\textwidth}\centering\scriptsize $w = 5$\\[1pt]\includegraphics[width=\linewidth]{../docs/figs/cfg_eps_cosine/latest_ddim50_w5.png}\end{minipage}
+  \caption{\texttt{cfg\_eps\_cosine} at DDIM-50 with guidance $w = 0$, 2 and 5 from the same noise; one row per class (airplane to truck). Larger $w$ gives more prototypical, more saturated images.}
+\end{figure}
+
+\clearpage
+\section{Training loss curves and drift}
+\begin{figure}[htbp]\centering
+  \losspanel{eps_linear}\hfill\losspanel{eps_cosine}\\[2pt]
+  \losspanel{x0_linear}\hfill\losspanel{x0_cosine}\\[2pt]
+  \losspanel{v_linear}\hfill\losspanel{v_cosine}\\[2pt]
+  \losspanel{eps_cosine_vweight}\hfill\losspanel{cfg_eps_cosine}
+  \caption{Training loss of every run over its 100k steps. The losses are in different units across targets ($\varepsilon$ MSE, $x_0$ MSE, $v$ MSE, and the $v$-weighted $\varepsilon$ MSE for \texttt{eps\_cosine\_vweight}) and are not comparable between targets.}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+  \includegraphics[width=0.9\textwidth]{figs/drift.pdf}
+  \caption{Trajectory drift against the number of DDIM steps (log-log): MSE (left) and LPIPS (right) between the $k$-step and the 1000-step DDIM sample from the same noise, 512 images. Same colours and line styles as the main text.}
+\end{figure}
+\end{document}
