@@ -83,6 +83,7 @@ bash scripts/ablation_spacing.sh eps_cosine v_cosine   # -> docs/results/ablatio
 # Phase 4: ResNet-20 classifier (local GPU, ~91% test acc), then the CFG guidance sweep at DDIM-50
 python eval/train_classifier.py --epochs 30 --out checkpoints/resnet20.pt
 python eval/cfg_sweep.py --ckpt checkpoints/cfg_eps_cosine/latest.pt --clf checkpoints/resnet20.pt --scales 0,0.5,1,2,3,5 --steps 50 --n 10000 --out docs/results/cfg_sweep.json
+python poster/make_assets.py && tectonic poster/poster.tex   # poster/poster.pdf, 48 x 36 in
 python scripts/audit_results.py                                       # every docs/results/*.json complete? (exit 1 if not)
 python scripts/results_tables.py && python scripts/plot_results.py   # README tables + docs/figs/summary/*.{png,pdf} (pdf = vector, for LaTeX)
 ```

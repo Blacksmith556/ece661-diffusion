@@ -1,0 +1,119 @@
+% ECE 661 poster, 48 x 36 inch landscape (121.9 x 91.4 cm).
+% Build: python poster/make_assets.py && tectonic poster/poster.tex   (assets: fid_table.tex, figs/)
+% No course template was found in the repo (templates/ absent), so this is a plain LaTeX layout.
+\documentclass{article}
+\usepackage[paperwidth=48in,paperheight=36in,margin=0.9in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx,booktabs,xcolor,amsmath}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+
+% palette shared with docs/figs (eps blue, x0 orange, v aqua); navy banner
+\definecolor{eps}{HTML}{2A78D6}
+\definecolor{xzero}{HTML}{EB6834}
+\definecolor{vcol}{HTML}{1BAF7A}
+\definecolor{navy}{HTML}{012169}
+\definecolor{ink}{HTML}{2B2B29}
+\definecolor{panel}{HTML}{F6F5F0}
+\definecolor{rule}{HTML}{C3C2B7}
+
+\newcommand{\body}{\fontsize{34}{42}\selectfont}
+\newcommand{\smallbody}{\fontsize{27}{33}\selectfont}
+\tcbset{poster/.style={enhanced, colback=panel, colframe=rule, boxrule=1.5pt, arc=10pt,
+  left=20pt, right=20pt, top=16pt, bottom=18pt, fonttitle=\fontsize{48}{54}\selectfont\bfseries,
+  coltitle=white, colbacktitle=navy, titlerule=0pt, toptitle=12pt, bottomtitle=12pt, lefttitle=20pt,
+  boxsep=6pt, before skip=0pt, after skip=34pt, halign title=left, before upper=\raggedright}}
+\newtcolorbox{block}[2][]{poster, title={#2}, #1}
+\setlist[itemize]{leftmargin=1.2em, itemsep=0.4em, topsep=0.2em, label=\textcolor{navy}{\textbullet}}
+\newcommand{\eps}{\ensuremath{\varepsilon}}
+\newcommand{\hl}[1]{\textcolor{navy}{\textbf{#1}}}
+\newcommand{\fig}[2]{\includegraphics[width=#1\linewidth]{#2}}
+\newcommand{\pcol}[1]{\begin{minipage}[t]{#1\textwidth}\vspace{0pt}}
+\newcommand{\closecol}{\end{minipage}}
+
+\begin{document}\color{ink}\body
+% ---------------------------------------------------------------- banner
+\begin{tcolorbox}[enhanced, colback=navy, colframe=navy, arc=12pt, left=30pt, right=30pt, top=24pt, bottom=24pt, after skip=28pt]
+\color{white}\raggedright
+{\fontsize{84}{92}\selectfont\bfseries Which target, which schedule? A from-scratch DDPM/DDIM study on CIFAR-10}\\[16pt]
+{\fontsize{42}{50}\selectfont \eps\ vs $x_0$ vs $v$ prediction $\times$ linear vs cosine schedule: FID-10k at 10--100 DDIM steps, plus classifier-free guidance}\\[18pt]
+{\fontsize{40}{48}\selectfont\bfseries Kuo Yang}\quad{\fontsize{40}{48}\selectfont ECE 661 Fall 2026, Group 33 \textperiodcentered\ Duke University}
+\end{tcolorbox}
+
+% ---------------------------------------------------------------- three columns
+\noindent
+\pcol{0.30}
+\begin{block}{Question}
+Same U-Net, same data, same 100k steps. Only two choices change: \hl{what the network predicts} (\eps, $x_0$ or $v$) and \hl{the noise schedule} (linear or cosine).
+Does the choice matter when sampling with few DDIM steps, and why?
+\end{block}
+
+\begin{block}{Setup (everything implemented from scratch)}
+\begin{itemize}
+\item U-Net 14.5M params, $T = 1000$, batch 128, Adam $2\cdot10^{-4}$, EMA 0.9999, 100k steps, fp32 on one TPU v6e-1 ($\approx$ 6.4 h per model).
+\item DDIM ($\eta = 0$), timesteps $\mathrm{round}(\mathrm{linspace}(999, 0, k))$, $k = 10/20/50/100$.
+\item FID-10k vs CIFAR-10 train (50k), IS over 10 splits, \hl{one seed: gaps of 1--2 FID are within noise.}
+\item 8 models: 6 study models, a class-conditional CFG model (\eps, cosine) and \texttt{eps\_cosine\_vweight}: the \eps\ network trained with the \eps\ loss weighted by $1/\alpha_t^2$, which equals the $v$ loss.
+\end{itemize}
+\end{block}
+
+\begin{block}{1.\ $v$ + cosine is the best model at 50 and 100 steps}
+\centering\fontsize{29}{35}\selectfont
+\input{fid_table.tex}
+\par\vspace{8pt}\raggedright\smallbody
+Bold = best of the six study models. At 20 steps \texttt{v\_cosine} ties \texttt{eps\_linear} (16.5 vs 16.4).
+\end{block}
+
+\begin{block}{2.\ Schedule effect depends on the target}
+Cosine helps $v$ (19.9 $\to$ 11.9 FID-10k at DDIM-100) and $x_0$ (36.2 $\to$ 25.2) a lot.
+For \eps\ it is neutral at 100 steps (14.0 vs 14.9) and \hl{harmful at 10 steps} (20.0 linear vs 47.7 cosine).
+\end{block}
+\closecol\hfill
+%
+\pcol{0.37}
+\begin{block}{FID-10k and IS vs sampling budget}
+\centering\fig{1.0}{figs/fid_vs_steps.pdf}
+\par\raggedright\smallbody Colour = target (\textcolor{eps}{\textbf{\eps}}, \textcolor{xzero}{\textbf{$x_0$}}, \textcolor{vcol}{\textbf{$v$}}); solid = linear, dashed = cosine, dash-dot = vweight, dotted = CFG model at $w = 0$.
+\end{block}
+
+\begin{block}{3.\ \eps\ breaks at $t \to T$ under cosine; one sampling change fixes most of it}
+\centering\fig{1.0}{figs/x0err.pdf}
+\par\raggedright
+Error of the model's $x_0$ estimate on 2000 test images. At $t = 999$ the raw error is \hl{$1.8\cdot10^4$ for \texttt{eps\_cosine}} vs 0.25 for $v$ and $x_0$: $\hat{x}_0 = (x_t - \sigma_t \hat\eps)/\alpha_t$ divides by $\alpha_{999} \approx 5\cdot10^{-5}$.
+\hl{Start DDIM at $t = 980$ instead of 999} (same checkpoint, same noise): \texttt{eps\_cosine} FID-10k 47.7 $\to$ 17.0 at 10 steps, 25.7 $\to$ 13.7 at 20. \texttt{v\_cosine} gains little (25.6 $\to$ 22.6).
+\end{block}
+\closecol\hfill
+%
+\pcol{0.30}
+\begin{block}{4.\ CFG: FID is U-shaped in $w$, fidelity is monotone}
+\centering\fig{1.0}{figs/cfg_sweep.pdf}
+\par\raggedright
+$\text{out} = \text{uncond} + (1 + w)(\text{cond} - \text{uncond})$; $w = 0$ is the plain conditional model. DDIM-50, 10k samples.
+FID-10k 14.7 ($w{=}0$) $\to$ \hl{10.1 at $w = 1$} $\to$ 25.0 ($w{=}5$); ResNet-20 accuracy on the samples 0.80 $\to$ 0.995 (real test images: 0.898).
+\end{block}
+
+\begin{block}{5.\ Matching the loss is not enough}
+\centering
+\begin{minipage}{0.32\linewidth}\centering\smallbody\texttt{eps\_cosine}\\[3pt]\includegraphics[width=\linewidth]{figs/grid_eps_cosine.png}\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}\centering\smallbody\texttt{v\_cosine}\\[3pt]\includegraphics[width=\linewidth]{figs/grid_v_cosine.png}\end{minipage}\hfill
+\begin{minipage}{0.32\linewidth}\centering\smallbody\texttt{eps\_cosine\_vweight}\\[3pt]\includegraphics[width=\linewidth]{figs/grid_eps_cosine_vweight.png}\end{minipage}
+\par\vspace{4pt}\raggedright\smallbody DDIM-10 samples, same noise, seed 0.\par\vspace{8pt}\body
+The \eps\ network trained with the $v$-equivalent weight $1/\alpha_t^2$ (1 at $t = 0$, $4\cdot10^8$ at $t = 999$ under cosine) gets \hl{worse, not better}: FID-10k 135.0 / 29.7 at 10 / 100 steps, vs 47.7 / 14.9 for \texttt{eps\_cosine} and 25.6 / 11.9 for \texttt{v\_cosine}.
+Its $t = 999$ error drops only to $6\cdot10^3$. The same objective is \hl{badly conditioned under the \eps\ parameterisation}; the $v$ parameterisation makes it trainable. One seed.
+\end{block}
+
+\begin{block}{Takeaways}
+\begin{itemize}
+\item Use \hl{$v$-prediction with the cosine schedule}; 20 DDIM steps already give FID-10k 16.5.
+\item With an \eps\ model under cosine, \hl{do not start sampling at $t = 999$}.
+\item CFG $w = 1$ ($2\,\text{cond} - \text{uncond}$) gives the best FID; larger $w$ only buys class fidelity.
+\item Code, every number and all sample grids are in the project repo (\texttt{docs/results/*.json}). Total TPU spend \$95.58. AI assistance disclosed in \texttt{AI\_USE.md}.
+\end{itemize}
+\end{block}
+\closecol
+\end{document}

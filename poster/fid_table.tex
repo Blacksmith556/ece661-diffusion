@@ -1,0 +1,16 @@
+\begin{tabular}{@{}l rrrr r@{}}
+\toprule
+model & \multicolumn{4}{c}{FID-10k $\downarrow$ at DDIM steps} & IS $\uparrow$ \\
+ & 10 & 20 & 50 & 100 & @100 \\
+\midrule
+\texttt{eps\_linear} & \textbf{20.0} & \textbf{16.4} & 14.8 & 14.0 & 7.92 \\
+\texttt{eps\_cosine} & 47.7 & 25.7 & 17.2 & 14.9 & \textbf{8.28} \\
+\texttt{x0\_linear} & 55.2 & 44.4 & 37.8 & 36.2 & 6.55 \\
+\texttt{x0\_cosine} & 43.4 & 31.3 & 26.3 & 25.2 & 7.15 \\
+\texttt{v\_linear} & 32.9 & 25.2 & 21.6 & 19.9 & 7.42 \\
+\texttt{v\_cosine} & 25.6 & 16.5 & \textbf{13.0} & \textbf{11.9} & 7.99 \\
+\midrule
+\texttt{eps\_cosine\_vweight} & 135.0 & 57.3 & 35.3 & 29.7 & 7.20 \\
+\texttt{cfg\_eps\_cosine (w = 0)} & 42.6 & 22.8 & 15.1 & 13.1 & 8.62 \\
+\bottomrule
+\end{tabular}

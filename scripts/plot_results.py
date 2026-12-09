@@ -17,6 +17,18 @@ STYLE = {"linear": "-", "cosine": "--"}
 STYLE_BY_NAME = {"eps_cosine_vweight": "-.", "cfg_eps_cosine": ":"}
 
 
+FS = 1.0  # font scale, see set_font_scale (the poster uses ~1.7)
+
+
+def set_font_scale(s):
+    """Scale every font in the summary plots by s (poster use); 1.0 = README size."""
+    global FS
+    FS = s
+    plt.rcParams.update({"font.size": 10 * s, "axes.titlesize": 12 * s, "axes.labelsize": 10 * s,
+                         "xtick.labelsize": 10 * s, "ytick.labelsize": 10 * s, "legend.fontsize": 10 * s,
+                         "figure.titlesize": 12 * s})
+
+
 def ls(d):
     return STYLE_BY_NAME.get(d["name"], STYLE[d["schedule"]])
 GRID, AXIS, INK = "#e1e0d9", "#c3c2b7", "#4a4a47"
@@ -47,10 +59,20 @@ def plot_grid_comparison(items, stem):
     from PIL import Image
     fig, axes = plt.subplots(1, len(items), figsize=(4.2 * len(items), 4.5))
     for ax, (title, path) in zip(axes if len(items) > 1 else [axes], items):
-        ax.imshow(Image.open(path), interpolation="nearest"); ax.set_title(title, color=INK, loc="left", fontsize=11)
+        ax.imshow(Image.open(path), interpolation="nearest"); ax.set_title(title, color=INK, loc="left", fontsize=11 * FS)
         ax.set_axis_off()
     fig.tight_layout(); save_both(fig, stem)
     return fig
+
+
+def legend(fig, ax, loc):
+    """README size: legend inside the panel at loc. Poster scale (FS > 1): one legend row below both panels."""
+    if FS > 1:
+        h, l = ax.get_legend_handles_labels()
+        fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=9 * FS, columnspacing=1.2, handlelength=2.2)
+        fig.tight_layout(rect=(0, 0.17, 1, 1))
+    else:
+        ax.legend(frameon=False, fontsize=9, loc=loc); fig.tight_layout()
 
 
 def line(ax, d, xs, ys):
@@ -66,36 +88,39 @@ def plot_cfg_sweep(d, out):
     """FID-10k, IS and classifier accuracy vs the guidance scale w from docs/results/cfg_sweep.json.
     The x axis states the CFG formula so the meaning of w = 0 and w = 1 is never ambiguous. Returns the figure."""
     ws = [r["scale"] for r in d["scales"]]
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.3))
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.3 * (1.35 if FS > 1 else 1)))
     n = d["n"] // 1000
-    for ax, key, ylab, title in ((axes[0], "fid", f"FID-{n}k (lower is better)", f"FID-{n}k vs guidance scale"),
-                                 (axes[1], "is_mean", "Inception score (higher is better)", "IS vs guidance scale"),
-                                 (axes[2], "accuracy", "ResNet-20 accuracy on samples", "Class fidelity vs guidance scale")):
+    vs = " vs guidance scale" if FS <= 1 else ""
+    for ax, key, ylab, title in ((axes[0], "fid", f"FID-{n}k (lower is better)", f"FID-{n}k" + vs),
+                                 (axes[1], "is_mean", "Inception score (higher is better)", "IS" + vs),
+                                 (axes[2], "accuracy", "ResNet-20 accuracy on samples", ("Class fidelity" if FS <= 1 else "ResNet-20 accuracy") + vs)):
         ax.plot(ws, [r[key] for r in d["scales"]], "-", color=COLOR["eps"], linewidth=1.8, marker="o", markersize=5,
                 markerfacecolor="white", markeredgewidth=1.5, label=d["name"])
         style(ax, "guidance scale w", ylab, title)
-        ax.set_xticks(ws)
+        ax.set_xticks(ws if FS <= 1 else [w for w in ws if w == int(w)])
     best = min(d["scales"], key=lambda r: r["fid"])
     axes[0].annotate(f"min {best['fid']:.2f} at w = {best['scale']:g}", (best["scale"], best["fid"]),
-                     xytext=(8, 10), textcoords="offset points", fontsize=9, color=INK)
+                     xytext=(8, 10), textcoords="offset points", fontsize=9 * FS, color=INK)
     if d.get("classifier_test_acc"):
         axes[2].axhline(d["classifier_test_acc"], color=AXIS, linewidth=1, linestyle="--")
         axes[2].annotate(f"real test images: {d['classifier_test_acc']:.3f}", (ws[0], d["classifier_test_acc"]),
-                         xytext=(4, -12), textcoords="offset points", fontsize=8.5, color=INK)
-    axes[1].set_xlabel("guidance scale w\n" + CFG_CONVENTION, color=INK, fontsize=8.5)
+                         xytext=(4, -12), textcoords="offset points", fontsize=8.5 * FS, color=INK)
+    axes[1].set_xlabel("guidance scale w\n" + (CFG_CONVENTION if FS <= 1 else CFG_CONVENTION.split("   ")[0]), color=INK, fontsize=8.5 * FS)
     fig.suptitle(f"CFG sweep: {d['name']}, DDIM-{d['steps']}, {n}k samples with balanced labels", color=INK, x=0.01, ha="left")
     fig.tight_layout(); save_both(fig, os.path.splitext(out)[0])
     return fig
 
 
-def main():
+def main(out=None):
+    global OUT
+    if out: OUT = out
     os.makedirs(OUT, exist_ok=True)
     sweep = os.path.join(ROOT, "docs", "results", "cfg_sweep.json")
     if os.path.exists(sweep):
         plt.close(plot_cfg_sweep(json.load(open(sweep)), os.path.join(OUT, "cfg_sweep.png")))
     fid = load("fid")
     if fid:
-        fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+        fig, axes = plt.subplots(1, 2, figsize=(10, 4 * (1.4 if FS > 1 else 1)))
         for d in fid:
             ks = sorted(int(k) for k in d["ddim"])
             line(axes[0], d, ks, [d["ddim"][str(k)]["fid"] for k in ks])
@@ -104,11 +129,10 @@ def main():
         style(axes[0], "DDIM steps", f"FID-{n}k (lower is better)", f"FID-{n}k vs sampling budget")
         style(axes[1], "DDIM steps", "Inception score (higher is better)", "IS vs sampling budget")
         for ax in axes: ax.set_xscale("log"); ax.set_xticks([10, 20, 50, 100]); ax.set_xticklabels(["10", "20", "50", "100"])
-        axes[0].legend(frameon=False, fontsize=9)
-        fig.tight_layout(); save_both(fig, os.path.join(OUT, "fid_vs_steps")); plt.close(fig)
+        legend(fig, axes[0], "upper right"); save_both(fig, os.path.join(OUT, "fid_vs_steps")); plt.close(fig)
     drift = load("drift")
     if drift:
-        fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+        fig, axes = plt.subplots(1, 2, figsize=(10, 4 * (1.4 if FS > 1 else 1)))
         for d in drift:
             ks = sorted(int(k) for k in d["ddim"])
             line(axes[0], d, ks, [d["ddim"][str(k)]["mse"] for k in ks])
@@ -117,22 +141,20 @@ def main():
         style(axes[1], "DDIM steps k", "LPIPS vs DDIM-1000", "Trajectory drift: LPIPS")
         for ax in axes:
             ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xticks([10, 20, 50, 100]); ax.set_xticklabels(["10", "20", "50", "100"])
-        axes[0].legend(frameon=False, fontsize=9)
-        fig.tight_layout(); save_both(fig, os.path.join(OUT, "drift")); plt.close(fig)
+        legend(fig, axes[0], "upper right"); save_both(fig, os.path.join(OUT, "drift")); plt.close(fig)
     x0 = load("x0err")
     if x0:
-        fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+        fig, axes = plt.subplots(1, 2, figsize=(10, 4 * (1.4 if FS > 1 else 1)))
         for d in x0:
             ts = [r["t"] for r in d["curve"]]
             axes[0].plot(ts, [r["mse_clipped"] for r in d["curve"]], ls(d), color=COLOR[d["target"]],
                          linewidth=1.8, label=d["name"])
             axes[1].plot(ts, [r["mse"] for r in d["curve"]], ls(d), color=COLOR[d["target"]], linewidth=1.8,
                          label=d["name"])
-        style(axes[0], "timestep t", "MSE of clipped x0 estimate", f"x0 error per timestep, clipped ({x0[0]['n']} test images)")
-        style(axes[1], "timestep t", "MSE of raw x0 estimate (log)", "x0 error per timestep, raw")
+        style(axes[0], "timestep t", "MSE of clipped x0 estimate", "x0 error, clipped" + (f" ({x0[0]['n']} test images)" if FS <= 1 else ""))
+        style(axes[1], "timestep t", "MSE of raw x0 estimate (log)" if FS <= 1 else "raw x0 MSE (log)", "x0 error, raw")
         axes[0].set_yscale("log"); axes[1].set_yscale("log")
-        axes[0].legend(frameon=False, fontsize=9)
-        fig.tight_layout(); save_both(fig, os.path.join(OUT, "x0err")); plt.close(fig)
+        legend(fig, axes[0], "upper left"); save_both(fig, os.path.join(OUT, "x0err")); plt.close(fig)
     grids = [(n, os.path.join(ROOT, "docs", "figs", n, "latest_ddim10.png")) for n in ("eps_cosine", "v_cosine", "eps_cosine_vweight")]
     if all(os.path.exists(p) for _, p in grids):
         plt.close(plot_grid_comparison([(f"{n}  (DDIM-10, seed 0)", p) for n, p in grids], os.path.join(OUT, "grids_ddim10")))
