@@ -36,7 +36,7 @@ The linear schedule \cite{ho2020ddpm} uses $\beta_t$ from $10^{-4}$ to $0.02$; t
   \end{aligned}
   \label{eq:convert}
 \end{equation}
-Only the $\varepsilon$ conversion divides by $\alpha_t$. Near $t = T$ this division multiplies any error in $\hat\varepsilon$ by $1/\alpha_t$, which is about $2 \times 10^{4}$ at $t = 999$ under the cosine schedule. The $x_0$ and $v$ conversions never divide by a small number.
+Only the $\varepsilon$ conversion divides by $\alpha_t$. Near $t = T$ this division multiplies any error in $\hat\varepsilon$ by $1/\alpha_t$, which is about $2 \times 10^{4}$ at $t = 999$ under the cosine schedule. The $x_0$ conversion divides by $\sigma_t$, which is small only near $t = 0$; there the last DDIM step uses $\bar\alpha_{\text{prev}} = 1$, so $\hat\varepsilon$ has no effect on the output. The $v$ conversion divides by nothing. Only the $\varepsilon$ conversion divides by a tiny number at the first sampling step, where errors matter most.
 
 \textbf{Network.} All models use the same U-Net \cite{ronneberger2015unet, ho2020ddpm}: base width 96, channel multipliers $(1, 2, 2)$, two residual blocks per level, self-attention at the $16 \times 16$ level, dropout 0.1, 14.5M parameters. The timestep enters through a sinusoidal embedding followed by a two-layer MLP, added inside every residual block. The conditional model adds a learned class embedding with an extra null token. We keep an exponential moving average (EMA) of the weights with decay 0.9999 and sample from the EMA weights.
 
