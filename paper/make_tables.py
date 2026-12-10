@@ -216,8 +216,48 @@ def figures():
     import plot_results, make_assets
     plot_results.set_paper_style(width=5.5, scale=0.72, height=0.52)  # NeurIPS text width 5.5 in
     plot_results.X0ERR_LEGEND = False
-    plot_results.main(os.path.join(OUT, "figs"))
-    make_assets.grids()  # poster/figs/grid_*.png, reused as Fig. 4
+    plot_results.main(os.path.join(OUT, "figs"))  # two-panel versions (supplement)
+    paper_figures(plot_results)
+    make_assets.grids()  # poster/figs/grid_*.png, reused in the sample-strip figure
+
+
+def paper_figures(pr):
+    """Main-text figures: single-panel FID vs steps, raw x0 error only, and a two-panel CFG sweep (FID + accuracy)."""
+    import matplotlib.pyplot as plt
+    pr.set_font_scale(0.8)
+    figs = os.path.join(OUT, "figs")
+    # Fig: FID-10k vs DDIM steps, one panel, legend inside
+    pr.set_font_scale(0.95)  # drawn at 2.45 in, shown at ~2.1 in next to Table 1; styles are spelled out in the caption
+    fig, ax = plt.subplots(figsize=(2.45, 2.3))
+    for d in pr.load("fid"):
+        ks = sorted(int(k) for k in d["ddim"]); pr.line(ax, d, ks, [d["ddim"][str(k)]["fid"] for k in ks])
+    pr.style(ax, "DDIM steps", "FID-10k (lower is better)", "")
+    ax.set_xscale("log"); ax.set_xticks([10, 20, 50, 100]); ax.set_xticklabels(["10", "20", "50", "100"])
+    fig.tight_layout(); pr.save_both(fig, os.path.join(figs, "fid_only")); plt.close(fig)
+    pr.set_font_scale(0.8)
+    # Fig: raw x0 error per timestep, one panel, legend inside (upper left is empty on the log axis)
+    fig, ax = plt.subplots(figsize=(4.6, 2.35))
+    for d in pr.load("x0err"):
+        ts = [r["t"] for r in d["curve"]]
+        ax.plot(ts, [r["mse"] for r in d["curve"]], pr.ls(d), color=pr.COLOR[d["target"]], linewidth=1.8, label=d["name"])
+    pr.style(ax, "timestep t", "raw x0 MSE on test images (log)", ""); ax.set_yscale("log")
+    ax.legend(frameon=False, fontsize=6.5, loc="upper left", ncol=2, columnspacing=0.8, handlelength=2.0)
+    fig.tight_layout(); pr.save_both(fig, os.path.join(figs, "x0err_raw")); plt.close(fig)
+    # Fig: CFG sweep, FID and accuracy panels only; the FID minimum label sits above the curve with an arrow
+    d = json.load(open(os.path.join(RES, "cfg_sweep.json"))); ws = [r["scale"] for r in d["scales"]]
+    fig, axes = plt.subplots(1, 2, figsize=(5.5, 2.45))
+    for ax, key, ylab in ((axes[0], "fid", "FID-10k (lower is better)"), (axes[1], "accuracy", "ResNet-20 accuracy")):
+        ax.plot(ws, [r[key] for r in d["scales"]], "-", color=pr.COLOR["eps"], linewidth=1.8, marker="o", markersize=5,
+                markerfacecolor="white", markeredgewidth=1.5)
+        pr.style(ax, "guidance scale w", ylab, ""); ax.set_xticks([w for w in ws if w == int(w)])
+    best = min(d["scales"], key=lambda r: r["fid"])
+    axes[0].annotate(f"min {best['fid']:.2f} at w = {best['scale']:g}", (best["scale"], best["fid"]), xytext=(1.4, 22.0),
+                     fontsize=8, color=pr.INK, arrowprops=dict(arrowstyle="-", color=pr.AXIS, linewidth=0.8))
+    axes[1].axhline(d["classifier_test_acc"], color=pr.AXIS, linewidth=1, linestyle="--")
+    axes[1].annotate(f"real test images: {d['classifier_test_acc']:.3f}", (ws[-1], d["classifier_test_acc"]), xytext=(-4, -12),
+                     textcoords="offset points", ha="right", fontsize=8, color=pr.INK)
+    axes[0].set_xlabel("guidance scale w\nout = uncond + (1 + w) (cond - uncond)", color=pr.INK)
+    fig.tight_layout(); pr.save_both(fig, os.path.join(figs, "cfg_two")); plt.close(fig)
 
 
 def main():

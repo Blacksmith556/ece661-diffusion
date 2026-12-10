@@ -5,27 +5,26 @@
 \label{sec:setup}
 \textbf{Data and training.} CIFAR-10 train (50k images, $32 \times 32$, scaled to $[-1, 1]$, random horizontal flips). Each model trains for 100k steps with batch 128, Adam at learning rate $2 \times 10^{-4}$ with 5k warm-up steps and gradient clipping at 1.0, in fp32 on one TPU v6e-1 (about 6.4 h per model); one seed per model. The six study models are the grid $\{\varepsilon, x_0, v\} \times \{\text{linear}, \text{cosine}\}$. Two extra runs share the $\varepsilon$ + cosine cell: \texttt{cfg\_eps\_cosine} (class-conditional, label dropout 0.1) and \texttt{eps\_cosine\_vweight} (the $v$-weighted loss of Section~\ref{sec:method}).
 
-\textbf{Metrics.} FID-10k \cite{heusel2017fid}: 10k EMA samples against the 50k training images (torch-fidelity); 10k samples bias FID upward, so our values are comparable with each other but not with published FID-50k numbers. Inception score (IS) \cite{salimans2016is} over 10 splits of the same samples. Trajectory drift: mean per-image MSE (pixel space in $[-1, 1]$) and LPIPS \cite{zhang2018lpips} between the $k$-step and the 1000-step DDIM sample from the same 512 noise vectors. Per-timestep $x_0$ error: MSE between the model's $\hat{x}_0$ (Eq.~\eqref{eq:convert}, raw and clipped) and the true image for 2000 CIFAR-10 test images at 30 timesteps. Class fidelity of the CFG model: accuracy of a ResNet-20 \cite{he2016resnet} (test accuracy 0.898) on the generated images.
+\textbf{Metrics.} FID-10k \citep{heusel2017fid}: 10k EMA samples against the 50k training images (torch-fidelity); 10k samples bias FID upward, so our values are comparable with each other but not with published FID-50k numbers. Inception score (IS) \citep{salimans2016is} over 10 splits of the same samples. Trajectory drift: mean per-image MSE (pixel space in $[-1, 1]$) and LPIPS \citep{zhang2018lpips} between the $k$-step and the 1000-step DDIM sample from the same 512 noise vectors. Per-timestep $x_0$ error: MSE between the model's $\hat{x}_0$ (Eq.~\eqref{eq:convert}, raw and clipped) and the true image for 2000 CIFAR-10 test images at 30 timesteps. Class fidelity of the CFG model: accuracy of a ResNet-20 \citep{he2016resnet} (test accuracy 0.898) on the generated images.
 
 \subsection{Main results: target and schedule}
 \label{sec:main}
 
 \begin{table}[t]
-  \centering
-  \caption{FID-10k (lower is better) and IS (higher is better) of the six study models at four DDIM budgets. 10k EMA samples per cell, seed 0, FID against the 50k CIFAR-10 training images, IS over 10 splits. Bold marks the best model per column. One seed per model: differences of 1 to 2 FID points are within noise.}
+  \begin{minipage}[t]{0.6\textwidth}\vspace{0pt}
+  \caption{FID-10k (lower is better) and IS (higher is better) of the six study models at four DDIM budgets: 10k EMA samples per cell, seed 0, FID against the 50k CIFAR-10 training images, IS over 10 splits. Bold marks the best model per column; differences of 1 to 2 FID points are within seed noise.}
   \label{tab:main}
-  \footnotesize
+  \centering\footnotesize\setlength{\tabcolsep}{3pt}
   \input{tables/tab_main.tex}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.37\textwidth}\vspace{0pt}\centering
+  \includegraphics[width=\linewidth]{figs/fid_only.pdf}
+  \captionof{figure}{FID-10k against DDIM steps (log axis) for all eight models; IS is in Table~\ref{tab:main}. Blue $\varepsilon$, orange $x_0$, green $v$; solid linear, dashed cosine; dash-dot the $v$-weighted $\varepsilon$ run, dotted the CFG model at $w = 0$. $\varepsilon$ + cosine and the $v$-weighted run climb steeply as the budget shrinks; the linear-schedule models and $v$ + cosine stay flat.}
+  \label{fig:fid}
+  \end{minipage}
 \end{table}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figs/fid_vs_steps.pdf}
-  \caption{FID-10k (left, lower is better) and IS (right, higher is better) against the number of DDIM steps (log axis) for all eight models. Colour is the target ($\varepsilon$ blue, $x_0$ orange, $v$ green); solid is linear, dashed cosine, dash-dot the $v$-weighted $\varepsilon$ run, dotted the CFG model at $w = 0$. Look at the left end: $\varepsilon$ + cosine and the $v$-weighted run climb steeply as the budget shrinks; the linear-schedule models and $v$ + cosine stay flat.}
-  \label{fig:fid}
-\end{figure}
-
-Table~\ref{tab:main} and Fig.~\ref{fig:fid} give FID-10k and IS at 10, 20, 50 and 100 DDIM steps. \textbf{$v$ + cosine is the best model at 50 and 100 steps:} FID-10k 12.96 and 11.85, against 17.19 and 14.88 for $\varepsilon$ + cosine and 26.28 and 25.16 for $x_0$ + cosine. At 20 steps it ties $\varepsilon$ + linear (16.47 against 16.35); at 10 steps $\varepsilon$ + linear is best (19.96).
+Table~\ref{tab:main} gives FID-10k and IS at 10, 20, 50 and 100 DDIM steps and Fig.~\ref{fig:fid} plots FID-10k. \textbf{$v$ + cosine is the best model at 50 and 100 steps:} FID-10k 12.96 and 11.85, against 17.19 and 14.88 for $\varepsilon$ + cosine and 26.28 and 25.16 for $x_0$ + cosine. At 20 steps it ties $\varepsilon$ + linear (16.47 against 16.35); at 10 steps $\varepsilon$ + linear is best (19.96).
 
 \textbf{$\varepsilon$ + cosine collapses at few steps.} Its FID-10k goes from 14.88 at 100 steps to 25.69 at 20 and 47.71 at 10, the steepest rise of the six models, although its IS at 100 steps is the highest (8.28): the 100-step model is good, the few-step samples fail.
 
@@ -36,8 +35,8 @@ Table~\ref{tab:main} and Fig.~\ref{fig:fid} give FID-10k and IS at 10, 20, 50 an
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figs/x0err.pdf}
-  \caption{Error of the model's $x_0$ estimate per timestep on 2000 CIFAR-10 test images. The $x$ axis is the timestep $t$ at which the image was noised and denoised once; the $y$ axis (log scale) is the mean squared error between $\hat{x}_0$ from Eq.~\eqref{eq:convert} and the true image, after clipping $\hat{x}_0$ to $[-1, 1]$ (left) and without clipping (right). One line per model: colour is the target (blue $\varepsilon$, orange $x_0$, green $v$); solid is linear, dashed cosine, dash-dot the $v$-weighted $\varepsilon$ run, dotted the CFG model. The curves form two bundles, linear and cosine, because the same $t$ is a different noise level under each schedule; within a schedule the targets stay close up to $t = 900$. Look at the right end, $t \to 999$: the raw error of $\varepsilon$ + cosine reaches $1.8 \times 10^{4}$ and that of the $v$-weighted $\varepsilon$ run $6.0 \times 10^{3}$, while $v$ and $x_0$ stay at 0.25 under both schedules and $\varepsilon$ + linear at 0.76.}
+  \includegraphics[width=0.8\textwidth]{figs/x0err_raw.pdf}
+  \caption{Error of the model's $x_0$ estimate per timestep on 2000 CIFAR-10 test images. The $x$ axis is the timestep $t$ at which the image was noised and denoised once; the $y$ axis (log scale) is the mean squared error between the raw $\hat{x}_0$ from Eq.~\eqref{eq:convert} and the true image (the same plot after clipping $\hat{x}_0$ to $[-1, 1]$ is in the supplement). One line per model: colour is the target (blue $\varepsilon$, orange $x_0$, green $v$); solid is linear, dashed cosine, dash-dot the $v$-weighted $\varepsilon$ run, dotted the CFG model. The curves form two bundles, linear and cosine, because the same $t$ is a different noise level under each schedule; within a schedule the targets stay close up to $t = 900$. Look at the right end, $t \to 999$: the raw error of $\varepsilon$ + cosine reaches $1.8 \times 10^{4}$ and that of the $v$-weighted $\varepsilon$ run $6.0 \times 10^{3}$, while $v$ and $x_0$ stay at 0.25 under both schedules and $\varepsilon$ + linear at 0.76.}
   \label{fig:x0err}
 \end{figure}
 
@@ -56,7 +55,7 @@ This is the division in Eq.~\eqref{eq:convert}. At $t = 999$ the cosine schedule
   \input{tables/tab_ablation.tex}
 \end{table}
 
-If the failure sits at $t = 999$, not evaluating the network there should remove it with the same checkpoint and noise. Table~\ref{tab:ablation} tests two sampling-only changes: trailing spacing \cite{lin2024flawed}, which still starts at $t = 999$ but never visits $t = 0$, and a linspace grid that starts at $t = 980$, where $\alpha_t = 0.030$ under the cosine schedule and the amplification is only 34. Starting at $t = 980$ takes $\varepsilon$ + cosine from 47.71 to 16.96 FID-10k at 10 steps and from 25.69 to 13.66 at 20; the 20-step value now beats the model's own 100-step value on the study grid (14.88). Trailing spacing, which keeps $t = 999$, helps little (43.07 at 10 steps, unchanged at 20). For $v$ + cosine the same change is worth 3 FID points at 10 steps (25.58 to 22.62) and 16.47 to 15.89 at 20, as expected from its bounded $x_0$ estimate.
+If the failure sits at $t = 999$, not evaluating the network there should remove it with the same checkpoint and noise. Table~\ref{tab:ablation} tests two sampling-only changes: trailing spacing \citep{lin2024flawed}, which still starts at $t = 999$ but never visits $t = 0$, and a linspace grid that starts at $t = 980$, where $\alpha_t = 0.030$ under the cosine schedule and the amplification is only 34. Starting at $t = 980$ takes $\varepsilon$ + cosine from 47.71 to 16.96 FID-10k at 10 steps and from 25.69 to 13.66 at 20; the 20-step value now beats the model's own 100-step value on the study grid (14.88). Trailing spacing, which keeps $t = 999$, helps little (43.07 at 10 steps, unchanged at 20). For $v$ + cosine the same change is worth 3 FID points at 10 steps (25.58 to 22.62) and 16.47 to 15.89 at 20, as expected from its bounded $x_0$ estimate.
 
 \subsection{Loss versus parameterisation}
 \label{sec:vweight}
@@ -79,8 +78,8 @@ Our claim is exactly this: matching the loss is not enough. With the $\varepsilo
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{figs/cfg_sweep.pdf}
-  \caption{Classifier-free guidance sweep on \texttt{cfg\_eps\_cosine} at DDIM-50, 10k samples with balanced labels. Left to right: FID-10k (lower is better), IS (higher is better) and ResNet-20 accuracy on the generated images against the requested label, each against $w$ of Eq.~\eqref{eq:cfg}; $w = 0$ is the plain conditional model, the dashed line is the classifier's accuracy on real test images (0.898).}
+  \includegraphics[width=\textwidth]{figs/cfg_two.pdf}
+  \caption{Classifier-free guidance sweep on \texttt{cfg\_eps\_cosine} at DDIM-50, 10k samples with balanced labels. Left: FID-10k (lower is better); right: ResNet-20 accuracy on the generated images against the requested label; both against $w$ of Eq.~\eqref{eq:cfg} (IS is in the text and the supplement); $w = 0$ is the plain conditional model, the dashed line is the classifier's accuracy on real test images (0.898).}
   \label{fig:cfg}
 \end{figure}
 
