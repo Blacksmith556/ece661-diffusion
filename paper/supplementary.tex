@@ -5,6 +5,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,booktabs,graphicx,url}
 \usepackage[font=small,labelfont=bf]{caption}
+\usepackage{placeins}  % \FloatBarrier keeps each section's figures inside it
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
 % one sample grid: \panel{model}{budget}{label}
@@ -14,9 +15,9 @@
   \panel{#1}{ddpm1000}{DDPM-1000}\hfill\panel{#1}{ddim100}{DDIM-100}\hfill\panel{#1}{ddim50}{DDIM-50}\hfill\panel{#1}{ddim20}{DDIM-20}\hfill\panel{#1}{ddim10}{DDIM-10}
   \caption{\texttt{#2}: #3. 64 samples from the same noise (seed 0) with the ancestral DDPM sampler (1000 steps) and DDIM at 100, 50, 20 and 10 steps.}
   \end{figure}}
-\newcommand{\losspanel}[1]{\begin{minipage}{0.48\textwidth}\centering\includegraphics[width=\linewidth]{../docs/figs/#1/loss.png}\end{minipage}}
+\newcommand{\losspanel}[1]{\begin{minipage}{0.4\textwidth}\centering\includegraphics[width=\linewidth]{../docs/figs/#1/loss.png}\end{minipage}}
 
-\title{Supplementary material: Which Target, Which Schedule? Few-Step DDIM Sampling in a From-Scratch Lightweight Diffusion Model}
+\title{Supplementary material: Which Target, Which Schedule? Few-Step DDIM Sampling in a Lightweight Diffusion Model}
 \author{Kuo Yang, ECE 661, Fall 2026, Group 33}
 \date{}
 
@@ -87,8 +88,8 @@
 \end{figure}
 
 \clearpage
-\section{Training loss curves and drift}
-\begin{figure}[htbp]\centering
+\section{Training loss curves}
+\begin{figure}[h!]\centering
   \losspanel{eps_linear}\hfill\losspanel{eps_cosine}\\[2pt]
   \losspanel{x0_linear}\hfill\losspanel{x0_cosine}\\[2pt]
   \losspanel{v_linear}\hfill\losspanel{v_cosine}\\[2pt]
@@ -96,15 +97,19 @@
   \caption{Training loss of every run over its 100k steps. The losses are in different units across targets ($\varepsilon$ MSE, $x_0$ MSE, $v$ MSE, and the $v$-weighted $\varepsilon$ MSE for \texttt{eps\_cosine\_vweight}) and are not comparable between targets.}
 \end{figure}
 
+\FloatBarrier\clearpage
+\section{Clipped $x_0$ error and trajectory drift}
 \begin{figure}[htbp]\centering
-  \includegraphics[width=0.95\textwidth]{figs/x0err.pdf}
-  \caption{Per-timestep $x_0$ error on 2000 CIFAR-10 test images, clipped to $[-1,1]$ (left) and raw (right), log scale; colours and line styles as in the main text. The main text shows the raw panel.}
+  \includegraphics[width=0.8\textwidth]{figs/x0err_clipped.pdf}
+  \caption{Per-timestep error of the $x_0$ estimate after clipping to $[-1,1]$, on 2000 CIFAR-10 test images (log scale); this is the clipped counterpart of the raw-error figure in the main text, same colours and line styles. Clipping bounds the $\varepsilon$ + cosine error at $t = 999$ at 1.24, still five times the 0.25 of $v$ and $x_0$.}
+  \label{fig:x0err_clipped}
 \end{figure}
 
 \begin{figure}[htbp]\centering
-  \includegraphics[width=0.9\textwidth]{figs/drift.pdf}
+  \includegraphics[width=\textwidth]{figs/drift_supp.pdf}
   \caption{Trajectory drift against the number of DDIM steps (log-log): MSE (left) and LPIPS (right) between the $k$-step and the 1000-step DDIM sample from the same noise, 512 images. Same colours and line styles as the main text.}
 \end{figure}
+\FloatBarrier
 \section{Why $x_0$ prediction is blurry: an interpretation}
 \label{sec:discussion}
 This paragraph is our interpretation. The $x_0$ loss equals the $\varepsilon$ loss divided by the signal-to-noise ratio $\alpha_t^2/\sigma_t^2$, so the low-noise timesteps where fine detail forms get almost no weight, and at high noise the MSE-optimal $\hat{x}_0$ is an average image. Consistent with this, the $x_0$ models have the highest $x_0$ error at $t = 10$ under each schedule (linear: 0.0010 against 0.0006 for $\varepsilon$ and 0.0007 for $v$; cosine: 0.0005 against 0.0003) and the best at $t = 999$ (0.25), and the cosine schedule, which spends more timesteps at moderate noise, helps $x_0$ most (36.16 to 25.16).

@@ -258,6 +258,24 @@ def paper_figures(pr):
                      textcoords="offset points", ha="right", fontsize=8, color=pr.INK)
     axes[0].set_xlabel("guidance scale w\nout = uncond + (1 + w) (cond - uncond)", color=pr.INK)
     fig.tight_layout(); pr.save_both(fig, os.path.join(figs, "cfg_two")); plt.close(fig)
+    # Supplement: clipped x0 error (one panel) and trajectory drift (two panels) at normal height, legends inside
+    fig, ax = plt.subplots(figsize=(4.6, 2.6))
+    for d in pr.load("x0err"):
+        ts = [r["t"] for r in d["curve"]]
+        ax.plot(ts, [r["mse_clipped"] for r in d["curve"]], pr.ls(d), color=pr.COLOR[d["target"]], linewidth=1.8, label=d["name"])
+    pr.style(ax, "timestep t", "clipped x0 MSE on test images (log)", ""); ax.set_yscale("log")
+    ax.legend(frameon=False, fontsize=6.5, loc="upper left", ncol=2, columnspacing=0.8, handlelength=2.0)
+    fig.tight_layout(); pr.save_both(fig, os.path.join(figs, "x0err_clipped")); plt.close(fig)
+    fig, axes = plt.subplots(1, 2, figsize=(5.5, 3.2))
+    for d in pr.load("drift"):
+        ks = sorted(int(k) for k in d["ddim"])
+        pr.line(axes[0], d, ks, [d["ddim"][str(k)]["mse"] for k in ks]); pr.line(axes[1], d, ks, [d["ddim"][str(k)]["lpips"] for k in ks])
+    pr.style(axes[0], "DDIM steps k", "MSE vs DDIM-1000 (pixels in [-1, 1])", ""); pr.style(axes[1], "DDIM steps k", "LPIPS vs DDIM-1000", "")
+    for ax in axes:
+        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xticks([10, 20, 50, 100]); ax.set_xticklabels(["10", "20", "50", "100"])
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=7, columnspacing=1.0, handlelength=2.0)
+    fig.tight_layout(rect=(0, 0.14, 1, 1)); pr.save_both(fig, os.path.join(figs, "drift_supp")); plt.close(fig)
 
 
 def main():

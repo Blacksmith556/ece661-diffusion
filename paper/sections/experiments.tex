@@ -28,7 +28,7 @@ Table~\ref{tab:main} gives FID-10k and IS at 10, 20, 50 and 100 DDIM steps and F
 
 \textbf{$\varepsilon$ + cosine collapses at few steps.} Its FID-10k goes from 14.88 at 100 steps to 25.69 at 20 and 47.71 at 10, the steepest rise of the six models, although its IS at 100 steps is the highest (8.28): the 100-step model is good, the few-step samples fail.
 
-\textbf{The schedule's effect depends on the target.} At 100 steps the cosine schedule helps $v$ (19.86 to 11.85) and $x_0$ (36.16 to 25.16), but for $\varepsilon$ it is neutral (13.98 linear against 14.88 cosine) and at 10 steps harmful (19.96 against 47.71). $x_0$ prediction is the worst target under both schedules (36.16 and 25.16 at 100 steps); Section~S4 of the supplement offers an interpretation.
+\textbf{The schedule's effect depends on the target.} At 100 steps the cosine schedule helps $v$ (19.86 to 11.85) and $x_0$ (36.16 to 25.16), but for $\varepsilon$ it is neutral (13.98 linear against 14.88 cosine) and at 10 steps harmful (19.96 against 47.71). $x_0$ prediction is the worst target under both schedules (36.16 and 25.16 at 100 steps); Section~S5 of the supplement offers an interpretation.
 
 \subsection{Mechanism: the $x_0$ estimate near $t = T$}
 \label{sec:mech}
@@ -36,7 +36,7 @@ Table~\ref{tab:main} gives FID-10k and IS at 10, 20, 50 and 100 DDIM steps and F
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.8\textwidth]{figs/x0err_raw.pdf}
-  \caption{Error of the model's $x_0$ estimate per timestep on 2000 CIFAR-10 test images. The $x$ axis is the timestep $t$ at which the image was noised and denoised once; the $y$ axis (log scale) is the mean squared error between the raw $\hat{x}_0$ from Eq.~\eqref{eq:convert} and the true image (the same plot after clipping $\hat{x}_0$ to $[-1, 1]$ is in the supplement). One line per model: colour is the target (blue $\varepsilon$, orange $x_0$, green $v$); solid is linear, dashed cosine, dash-dot the $v$-weighted $\varepsilon$ run, dotted the CFG model. The curves form two bundles, linear and cosine, because the same $t$ is a different noise level under each schedule; within a schedule the targets stay close up to $t = 900$. Look at the right end, $t \to 999$: the raw error of $\varepsilon$ + cosine reaches $1.8 \times 10^{4}$ and that of the $v$-weighted $\varepsilon$ run $6.0 \times 10^{3}$, while $v$ and $x_0$ stay at 0.25 under both schedules and $\varepsilon$ + linear at 0.76.}
+  \caption{Error of the model's $x_0$ estimate per timestep on 2000 CIFAR-10 test images. The $x$ axis is the timestep $t$ at which the image was noised and denoised once; the $y$ axis (log scale) is the mean squared error between the raw $\hat{x}_0$ from Eq.~\eqref{eq:convert} and the true image (the same plot after clipping $\hat{x}_0$ to $[-1, 1]$ is Fig.~S11 in the supplement). One line per model: colour is the target (blue $\varepsilon$, orange $x_0$, green $v$); solid is linear, dashed cosine, dash-dot the $v$-weighted $\varepsilon$ run, dotted the CFG model. The curves form two bundles, linear and cosine, because the same $t$ is a different noise level under each schedule; within a schedule the targets stay close up to $t = 900$. Look at the right end, $t \to 999$: the raw error of $\varepsilon$ + cosine reaches $1.8 \times 10^{4}$ and that of the $v$-weighted $\varepsilon$ run $6.0 \times 10^{3}$, while $v$ and $x_0$ stay at 0.25 under both schedules and $\varepsilon$ + linear at 0.76.}
   \label{fig:x0err}
 \end{figure}
 
