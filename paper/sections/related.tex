@@ -1,16 +1,10 @@
 \section{Related Work}
 \label{sec:related}
 
-\textbf{DDPM.} Ho et al.\ \cite{ho2020ddpm} train a U-Net to predict the noise $\varepsilon$ added to an image under a linear variance schedule and sample with 1000 ancestral steps. We use their $\varepsilon$ target and linear schedule as the baseline cell of our grid.
-
-\textbf{DDIM.} Song et al.\ \cite{song2021ddim} show that the same trained network can be sampled deterministically with far fewer steps. All our results use their update with $\eta = 0$; the number of steps is the budget we vary.
-
-\textbf{Cosine schedule.} Nichol and Dhariwal \cite{nichol2021improved} propose the cosine schedule, which keeps more signal at middle timesteps and destroys it only close to $t = T$. We use their schedule unchanged, including the offset $s = 0.008$.
-
-\textbf{$v$ prediction.} Salimans and Ho \cite{salimans2022progressive} introduce the velocity target $v = \alpha_t \varepsilon - \sigma_t x_0$ to make distillation to few steps stable. We use $v$ as a plain training target without distillation.
-
-\textbf{Classifier-free guidance.} Ho and Salimans \cite{ho2021cfg} train one network with and without the class label and extrapolate between the two outputs at sampling time. We follow their recipe with label dropout 0.1 and a constant guidance scale.
-
-\textbf{Schedule and sample-step flaws.} Lin et al.\ \cite{lin2024flawed} show that common schedules do not reach zero signal at $t = T$ and that some step grids never visit $t = T$; they propose trailing spacing. Our trailing-spacing ablation follows their rule.
-
-\textbf{How we differ.} Each of these papers changes one ingredient inside its own setup. We hold everything else fixed, train all combinations of target and schedule with one code base, and compare them at small step budgets with one sampler.
+\textbf{DDPM.} Ho et al.\ \cite{ho2020ddpm} train a U-Net to predict the noise $\varepsilon$ under a linear variance schedule and sample with 1000 ancestral steps; this is the baseline cell of our grid.
+\textbf{DDIM.} Song et al.\ \cite{song2021ddim} sample the same trained network deterministically with far fewer steps; all our results use their update with $\eta = 0$.
+\textbf{Cosine schedule.} Nichol and Dhariwal \cite{nichol2021improved} propose the cosine schedule, which keeps more signal at middle timesteps; we use it unchanged with offset $s = 0.008$.
+\textbf{$v$ prediction.} Salimans and Ho \cite{salimans2022progressive} introduce the velocity target $v = \alpha_t \varepsilon - \sigma_t x_0$ to make distillation to few steps stable; we use $v$ as a plain training target without distillation.
+\textbf{Classifier-free guidance.} Ho and Salimans \cite{ho2021cfg} train one network with and without the class label and extrapolate between the two outputs at sampling time; we follow them with label dropout 0.1 and a constant guidance scale.
+\textbf{Schedule and sample-step flaws.} Lin et al.\ \cite{lin2024flawed} show that common schedules do not reach zero signal at $t = T$ and that some step grids never visit $t = T$, and propose trailing spacing, which our ablation follows.
+\textbf{How we differ.} Each of these papers changes one ingredient inside its own setup; we train every combination of target and schedule with one code base and compare them at small step budgets under one sampler.

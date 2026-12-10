@@ -84,6 +84,7 @@ bash scripts/ablation_spacing.sh eps_cosine v_cosine   # -> docs/results/ablatio
 python eval/train_classifier.py --epochs 30 --out checkpoints/resnet20.pt
 python eval/cfg_sweep.py --ckpt checkpoints/cfg_eps_cosine/latest.pt --clf checkpoints/resnet20.pt --scales 0,0.5,1,2,3,5 --steps 50 --n 10000 --out docs/results/cfg_sweep.json
 python poster/make_assets.py && tectonic poster/poster.tex   # poster/poster.pdf, 48 x 36 in
+python paper/make_tables.py && tectonic paper/report.tex && tectonic paper/supplementary.tex   # report (NeurIPS 2026 style, templates/) + supplement; python paper/check_numbers.py checks the prose numbers
 python scripts/audit_results.py                                       # every docs/results/*.json complete? (exit 1 if not)
 python scripts/results_tables.py && python scripts/plot_results.py   # README tables + docs/figs/summary/*.{png,pdf} (pdf = vector, for LaTeX)
 ```

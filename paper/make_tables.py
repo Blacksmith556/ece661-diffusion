@@ -214,7 +214,8 @@ def known_numbers():
 
 def figures():
     import plot_results, make_assets
-    plot_results.set_paper_style(width=7.0, scale=0.9)
+    plot_results.set_paper_style(width=5.5, scale=0.72, height=0.52)  # NeurIPS text width 5.5 in
+    plot_results.X0ERR_LEGEND = False
     plot_results.main(os.path.join(OUT, "figs"))
     make_assets.grids()  # poster/figs/grid_*.png, reused as Fig. 4
 

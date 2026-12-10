@@ -60,6 +60,14 @@
   \small\input{tables/tab_spend.tex}
 \end{table}
 
+\begin{table}[htbp]
+  \centering
+  \caption{$\varepsilon$ + cosine, the same network trained with the $v$-weighted loss, and $v$ + cosine. FID-10k at all budgets, IS at 100 steps, LPIPS drift at 10 steps, the raw $x_0$ error at $t = 999$, and the final value of the $v$ objective (mean of the last 50 logged training losses; the plain $\varepsilon$ model minimises a different quantity).}
+  \label{tab:vweight}
+  \footnotesize
+  \input{tables/tab_vweight.tex}
+\end{table}
+
 \clearpage
 \section{Sample grids}
 \grids{eps_linear}{eps\_linear}{$\varepsilon$ target, linear schedule}
@@ -92,4 +100,7 @@
   \includegraphics[width=0.9\textwidth]{figs/drift.pdf}
   \caption{Trajectory drift against the number of DDIM steps (log-log): MSE (left) and LPIPS (right) between the $k$-step and the 1000-step DDIM sample from the same noise, 512 images. Same colours and line styles as the main text.}
 \end{figure}
+\section{Why $x_0$ prediction is blurry: an interpretation}
+\label{sec:discussion}
+This paragraph is our interpretation. The $x_0$ loss equals the $\varepsilon$ loss divided by the signal-to-noise ratio $\alpha_t^2/\sigma_t^2$, so the low-noise timesteps where fine detail forms get almost no weight, and at high noise the MSE-optimal $\hat{x}_0$ is an average image. Consistent with this, the $x_0$ models have the highest $x_0$ error at $t = 10$ under each schedule (linear: 0.0010 against 0.0006 for $\varepsilon$ and 0.0007 for $v$; cosine: 0.0005 against 0.0003) and the best at $t = 999$ (0.25), and the cosine schedule, which spends more timesteps at moderate noise, helps $x_0$ most (36.16 to 25.16).
 \end{document}

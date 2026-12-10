@@ -1,15 +1,14 @@
 \section{Conclusion}
 \label{sec:conclusion}
-In a controlled $3 \times 2$ study with one shared sampler, $v$ prediction with the cosine schedule is the best model at 50 and 100 DDIM steps, and the schedule's effect depends on the target. $\varepsilon$ prediction with the cosine schedule fails at few steps because its first network call, at $t = 999$, must divide by $\alpha_t \approx 5 \times 10^{-5}$; starting the sampler at $t = 980$ removes most of the failure without retraining. Training the $\varepsilon$ network with the $v$ loss does not reproduce the $v$ model: the objective is badly conditioned under the $\varepsilon$ output, and the $v$ parameterisation is what makes it trainable.
+In a controlled $3 \times 2$ study with one shared sampler, $v$ prediction with the cosine schedule is the best model at 50 and 100 DDIM steps, and the schedule's effect depends on the target. $\varepsilon$ prediction with the cosine schedule fails at few steps because its first network call, at $t = 999$, must divide by $\alpha_t \approx 5 \times 10^{-5}$; starting the sampler at $t = 980$ removes most of the failure without retraining. Training the $\varepsilon$ network with the $v$ loss does not reproduce the $v$ model: the objective is badly conditioned under the $\varepsilon$ output.
 
 \textbf{Takeaways.}
-\begin{itemize}
+\begin{itemize}[nosep,leftmargin=*]
   \item Use $v$ prediction with the cosine schedule for few-step sampling; 20 DDIM steps already give FID-10k 16.47.
   \item With an $\varepsilon$ model under the cosine schedule, do not start sampling at $t = 999$: starting at $t = 980$ takes 10-step FID-10k from 47.71 to 16.96.
   \item Classifier-free guidance at $w = 1$ ($2\,\text{cond} - \text{uncond}$) gives the best FID-10k (10.10); larger $w$ buys class fidelity only.
 \end{itemize}
 
-\textbf{Limitations.} One seed per model, so differences of 1 to 2 FID-10k points are within noise. FID is computed on 10k samples and is only comparable within this study. The U-Net has 14.5M parameters and trains for 100k steps; the dataset is CIFAR-10 only. The $x_0$ discussion in Section~\ref{sec:discussion} is an interpretation, not a measured result.
+\textbf{Limitations.} One seed per model, so differences of 1 to 2 FID-10k points are within noise; FID on 10k samples is only comparable within this study; the U-Net has 14.5M parameters, trains for 100k steps, and sees CIFAR-10 only; the $x_0$ discussion in the supplement is an interpretation, not a measured result.
 
-\section*{Code and AI use}
-All code, result files and figures are in the project repository (\url{https://github.com/Blacksmith556/ece661-diffusion}, MIT licence), with a script that regenerates every table and checks every number in this text against the result files. The code, the evaluation scripts, the figures and the first drafts of the results notes, the poster and this report were produced with AI assistants (Claude Code; Claude chat for planning, the proposal and the idea of the $v$-weighted run, whose weight Claude Code corrected). Kuo Yang chose the topic, designed and reviewed the study, ran and presented it, and edited the text. The repository's \texttt{AI\_USE.md} lists each item.
+\textbf{Code and AI use.} Code, results and figures: \url{https://github.com/Blacksmith556/ece661-diffusion} (MIT licence), with a script that regenerates every table and checks every number in this text against the result files. The code, evaluation scripts, figures and first drafts of the results notes, poster and report were produced with AI assistants (Claude Code; Claude chat for planning, the proposal and the $v$-weighted-run idea); Kuo Yang chose the topic, designed and reviewed the study, ran and presented it, and edited the text (\texttt{AI\_USE.md} lists each item).

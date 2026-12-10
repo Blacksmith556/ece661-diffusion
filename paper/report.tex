@@ -1,24 +1,22 @@
-% STAND-IN WRAPPER. The course "Paper template" was not in templates/ when this was written, so this file uses a plain
-% two-column article preamble only to compile the sections, check the page budget and the numbers. When the template
-% arrives, replace this preamble with the template's and keep the \input lines.
+% Course "Paper template" = NeurIPS 2026 style (templates/neurips2026/, unmodified copy of neurips_2026.sty in paper/).
+% [final]: author visible; no NeurIPS checklist (course report). Body <= 6 pages, references excluded.
 % Build: python paper/make_tables.py && tectonic paper/report.tex
-\documentclass[10pt,twocolumn,letterpaper]{article}
-\usepackage[margin=0.75in]{geometry}
-\usepackage{times}
+\documentclass{article}
+\usepackage[main, final]{neurips_2026}
+\usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb,booktabs,graphicx,multirow,url}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
-\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
 \usepackage{microtype}
-\setlength{\textfloatsep}{8pt}
-\setlength{\floatsep}{6pt}
-\setlength{\abovecaptionskip}{4pt}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,graphicx,multirow}
+\usepackage[inline]{enumitem}
 
-\title{Which Target, Which Schedule? Few-Step DDIM Sampling in a From-Scratch Lightweight Diffusion Model}
+\title{Which Target, Which Schedule? Few-Step DDIM Sampling in a Lightweight Diffusion Model}
 \author{Kuo Yang\\ECE 661, Fall 2026, Group 33, Duke University}
-\date{}
 
 \begin{document}
 \maketitle

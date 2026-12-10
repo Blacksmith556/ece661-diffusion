@@ -21,12 +21,15 @@ FS = 1.0  # font scale, see set_font_scale (the poster uses ~1.7)
 WIDTH = 10.0  # figure width in inches for the two-panel plots (README 10, paper 7)
 CFG_WIDTH = 13.0  # width of the three-panel CFG sweep
 LEGEND_BELOW = False  # one legend row under the panels instead of inside the first panel
+HEIGHT = 1.0  # multiplies the panel height (paper figures use < 1 to save page space)
+X0ERR_LEGEND = True  # the paper drops the x0-error legend (same styles as the FID figure)
+LEGEND_NCOL = 4
 
 
-def set_paper_style(width=7.0, scale=0.9):
-    """Paper figures: full text width, 9 pt fonts, legend row below the panels."""
-    global WIDTH, CFG_WIDTH, LEGEND_BELOW
-    WIDTH, CFG_WIDTH, LEGEND_BELOW = width, width, True
+def set_paper_style(width=7.0, scale=0.9, height=1.0):
+    """Paper figures: full text width, small fonts, legend row below the panels, optional height factor."""
+    global WIDTH, CFG_WIDTH, LEGEND_BELOW, HEIGHT
+    WIDTH, CFG_WIDTH, LEGEND_BELOW, HEIGHT = width, width, True, height
     set_font_scale(scale)
 
 
@@ -79,8 +82,9 @@ def legend(fig, ax, loc):
     """README size: legend inside the panel at loc. Poster scale (FS > 1): one legend row below both panels."""
     if FS > 1 or LEGEND_BELOW:
         h, l = ax.get_legend_handles_labels()
-        fig.legend(h, l, loc="lower center", ncol=4, frameon=False, fontsize=9 * FS, columnspacing=1.2, handlelength=2.2)
-        fig.tight_layout(rect=(0, 0.17 if FS > 1 else 0.13, 1, 1))
+        fig.legend(h, l, loc="lower center", ncol=LEGEND_NCOL, frameon=False, fontsize=9 * FS, columnspacing=1.0, handlelength=2.0)
+        rows = -(-len(l) // LEGEND_NCOL)
+        fig.tight_layout(rect=(0, (0.17 if FS > 1 else 0.065 * rows) / HEIGHT, 1, 1))
     else:
         ax.legend(frameon=False, fontsize=9, loc=loc); fig.tight_layout()
 
@@ -99,12 +103,12 @@ def plot_cfg_sweep(d, out):
     The x axis states the CFG formula so the meaning of w = 0 and w = 1 is never ambiguous. Returns the figure."""
     ws = [r["scale"] for r in d["scales"]]
     compact = FS > 1 or LEGEND_BELOW  # poster / paper: short titles, integer ticks, one-line convention, no suptitle
-    fig, axes = plt.subplots(1, 3, figsize=(CFG_WIDTH, 0.33 * CFG_WIDTH * (1.35 if FS > 1 else 1.3 if LEGEND_BELOW else 1)))
+    fig, axes = plt.subplots(1, 3, figsize=(CFG_WIDTH, HEIGHT * 0.33 * CFG_WIDTH * (1.35 if FS > 1 else 1.3 if LEGEND_BELOW else 1)))
     n = d["n"] // 1000
     vs = "" if compact else " vs guidance scale"
-    for ax, key, ylab, title in ((axes[0], "fid", f"FID-{n}k (lower is better)", f"FID-{n}k" + vs),
-                                 (axes[1], "is_mean", "Inception score (higher is better)", "IS" + vs),
-                                 (axes[2], "accuracy", "ResNet-20 accuracy on samples", ("ResNet-20 accuracy" if compact else "Class fidelity") + vs)):
+    for ax, key, ylab, title in ((axes[0], "fid", f"FID-{n}k" if compact else f"FID-{n}k (lower is better)", f"FID-{n}k" + vs),
+                                 (axes[1], "is_mean", "Inception score" if compact else "Inception score (higher is better)", "IS" + vs),
+                                 (axes[2], "accuracy", "accuracy" if compact else "ResNet-20 accuracy on samples", ("ResNet-20 accuracy" if compact else "Class fidelity") + vs)):
         ax.plot(ws, [r[key] for r in d["scales"]], "-", color=COLOR["eps"], linewidth=1.8, marker="o", markersize=5,
                 markerfacecolor="white", markeredgewidth=1.5, label=d["name"])
         style(ax, "guidance scale w", ylab, title)
@@ -132,19 +136,19 @@ def main(out=None):
         plt.close(plot_cfg_sweep(json.load(open(sweep)), os.path.join(OUT, "cfg_sweep.png")))
     fid = load("fid")
     if fid:
-        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 0.4 * WIDTH * (1.4 if FS > 1 else 1.15 if LEGEND_BELOW else 1)))
+        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, HEIGHT * 0.4 * WIDTH * (1.4 if FS > 1 else 1.15 if LEGEND_BELOW else 1)))
         for d in fid:
             ks = sorted(int(k) for k in d["ddim"])
             line(axes[0], d, ks, [d["ddim"][str(k)]["fid"] for k in ks])
             line(axes[1], d, ks, [d["ddim"][str(k)]["is_mean"] for k in ks])
         n = fid[0]["n"] // 1000
-        style(axes[0], "DDIM steps", f"FID-{n}k (lower is better)", f"FID-{n}k vs sampling budget")
-        style(axes[1], "DDIM steps", "Inception score (higher is better)", "IS vs sampling budget")
+        style(axes[0], "DDIM steps", f"FID-{n}k" if LEGEND_BELOW else f"FID-{n}k (lower is better)", f"FID-{n}k vs sampling budget")
+        style(axes[1], "DDIM steps", "Inception score" if LEGEND_BELOW else "Inception score (higher is better)", "IS vs sampling budget")
         for ax in axes: ax.set_xscale("log"); ax.set_xticks([10, 20, 50, 100]); ax.set_xticklabels(["10", "20", "50", "100"])
         legend(fig, axes[0], "upper right"); save_both(fig, os.path.join(OUT, "fid_vs_steps")); plt.close(fig)
     drift = load("drift")
     if drift:
-        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 0.4 * WIDTH * (1.4 if FS > 1 else 1.15 if LEGEND_BELOW else 1)))
+        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, HEIGHT * 0.4 * WIDTH * (1.4 if FS > 1 else 1.15 if LEGEND_BELOW else 1)))
         for d in drift:
             ks = sorted(int(k) for k in d["ddim"])
             line(axes[0], d, ks, [d["ddim"][str(k)]["mse"] for k in ks])
@@ -156,17 +160,21 @@ def main(out=None):
         legend(fig, axes[0], "upper right"); save_both(fig, os.path.join(OUT, "drift")); plt.close(fig)
     x0 = load("x0err")
     if x0:
-        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 0.4 * WIDTH * (1.4 if FS > 1 else 1.15 if LEGEND_BELOW else 1)))
+        fig, axes = plt.subplots(1, 2, figsize=(WIDTH, HEIGHT * 0.4 * WIDTH * (1.4 if FS > 1 else 1.15 if LEGEND_BELOW else 1)))
         for d in x0:
             ts = [r["t"] for r in d["curve"]]
             axes[0].plot(ts, [r["mse_clipped"] for r in d["curve"]], ls(d), color=COLOR[d["target"]],
                          linewidth=1.8, label=d["name"])
             axes[1].plot(ts, [r["mse"] for r in d["curve"]], ls(d), color=COLOR[d["target"]], linewidth=1.8,
                          label=d["name"])
-        style(axes[0], "timestep t", "MSE of clipped x0 estimate", "x0 error, clipped" + ("" if FS > 1 or LEGEND_BELOW else f" ({x0[0]['n']} test images)"))
+        style(axes[0], "timestep t", "clipped x0 MSE (log)" if LEGEND_BELOW else "MSE of clipped x0 estimate", "x0 error, clipped" + ("" if FS > 1 or LEGEND_BELOW else f" ({x0[0]['n']} test images)"))
         style(axes[1], "timestep t", "raw x0 MSE (log)" if FS > 1 or LEGEND_BELOW else "MSE of raw x0 estimate (log)", "x0 error, raw")
         axes[0].set_yscale("log"); axes[1].set_yscale("log")
-        legend(fig, axes[0], "upper left"); save_both(fig, os.path.join(OUT, "x0err")); plt.close(fig)
+        if X0ERR_LEGEND:
+            legend(fig, axes[0], "upper left")
+        else:
+            fig.tight_layout()
+        save_both(fig, os.path.join(OUT, "x0err")); plt.close(fig)
     grids = [(n, os.path.join(ROOT, "docs", "figs", n, "latest_ddim10.png")) for n in ("eps_cosine", "v_cosine", "eps_cosine_vweight")]
     if all(os.path.exists(p) for _, p in grids):
         plt.close(plot_grid_comparison([(f"{n}  (DDIM-10, seed 0)", p) for n, p in grids], os.path.join(OUT, "grids_ddim10")))
